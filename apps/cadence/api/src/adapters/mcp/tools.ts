@@ -23,7 +23,10 @@ const inputOf = (post: PostWithVideo): PostInput => ({
   targets: post.targets.map(({ channelId, platform, settings }) => ({ channelId, platform, settings }) as PostInput["targets"][number]),
 });
 
-const id = z.object({ id: z.string().describe("The post's id, from list_posts.") });
+/** Which space a tool works in. */
+const inSpace = { space: z.string().optional().describe("The space's id, from list_spaces. Without it, the person's first one.") };
+
+const id = z.object({ ...inSpace, id: z.string().describe("The post's id, from list_posts.") });
 
 /** A video's length and size, as an agent tells them: the Worker cannot play the file. */
 const videoSize = {
@@ -47,7 +50,7 @@ const files = {
  */
 async function filesOf(
   container: Container,
-  userId: string,
+  spaceId: string,
   { videoId, videoUrl, video, thumbnailId, thumbnailUrl }: z.infer<z.ZodObject<typeof files>>,
 ) {
   const { importMedia } = container;
@@ -55,11 +58,11 @@ async function filesOf(
   if (!uploaded && videoUrl) {
     if (!video) throw new AppError("invalid", "Give the video's length and size, as width, height and durationSeconds.");
     const info = { durationMs: Math.round(video.durationSeconds * 1000), width: video.width, height: video.height };
-    uploaded = await importMedia.execute(userId, { url: videoUrl, kind: "video", video: info });
+    uploaded = await importMedia.execute(spaceId, { url: videoUrl, kind: "video", video: info });
   }
 
   let thumbnail = thumbnailId;
-  if (!thumbnail && thumbnailUrl) thumbnail = await importMedia.execute(userId, { url: thumbnailUrl, kind: "image" });
+  if (!thumbnail && thumbnailUrl) thumbnail = await importMedia.execute(spaceId, { url: thumbnailUrl, kind: "image" });
   return { ...(uploaded && { videoId: uploaded }), ...(thumbnail && { thumbnailId: thumbnail }) };
 }
 
@@ -74,11 +77,11 @@ const details = {
 const read = { readOnlyHint: true };
 
 /** Saves a post and answers with it as it now is, so the agent sees its time and channels' status. */
-async function save({ savePost, getPost }: Container, userId: string, id: string | undefined, input: z.input<typeof postSchema>) {
+async function save({ savePost, getPost }: Container, spaceId: string, id: string | undefined, input: z.input<typeof postSchema>) {
   const post = postSchema.safeParse(input);
   if (!post.success) throw new AppError("invalid", post.error.issues[0]!.message);
-  const saved = await savePost.execute(userId, id, post.data);
-  return getPost.execute(userId, saved.id);
+  const saved = await savePost.execute(spaceId, id, post.data);
+  return getPost.execute(spaceId, saved.id);
 }
 
 /**
@@ -90,10 +93,25 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
   let made: Promise<Container> | undefined;
   const app = () => (made ??= createContainer(env, env.APP_URL));
 
+  /** Answers with what `work` does in the space, if the person is in it. */
+  const within = (space: string | undefined, work: (container: Container, spaceId: string) => Promise<unknown>) =>
+    answer(async () => {
+      const container = await app();
+      const found = space ? await container.spaces.findFor(userId, space) : (await container.listSpaces.execute(userId))[0];
+      if (!found) throw new AppError("not_found", "This space does not exist.");
+      return work(container, found.id);
+    });
+
+  server.registerTool(
+    "list_spaces",
+    { description: "The spaces the person is in, and their role in each. Channels and posts belong to a space, and the other tools take its id as `space`.", annotations: read },
+    () => answer(async () => (await app()).listSpaces.execute(userId)),
+  );
+
   server.registerTool(
     "list_channels",
-    { description: "The YouTube channels and Instagram accounts posts can go to, and whether each still works.", annotations: read },
-    () => answer(async () => (await app()).channels.list(userId)),
+    { description: "The YouTube channels and Instagram accounts posts can go to, and whether each still works.", inputSchema: z.object(inSpace), annotations: read },
+    ({ space }) => within(space, ({ channels }, spaceId) => channels.list(spaceId)),
   );
 
   server.registerTool(
@@ -101,22 +119,22 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     {
       description:
         "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) every post without a time, waiting or failed, and those posted since. `stages` keeps only some, such as `draft,ready`, out of draft (an idea, only its title is needed), ready (complete, without a time), scheduled, posted and aside (set aside, left out unless asked for). Each has its channels' status and live links.",
-      inputSchema: postQuerySchema,
+      inputSchema: postQuerySchema.extend(inSpace),
       annotations: read,
     },
-    (query) => answer(async () => (await app()).listPosts.execute(userId, query)),
+    ({ space, ...query }) => within(space, ({ listPosts }, spaceId) => listPosts.execute(spaceId, query)),
   );
 
   server.registerTool(
     "get_post",
     { description: "One post, with what it says, its channels' status, live links and latest views, and its video.", inputSchema: id, annotations: read },
-    ({ id }) => answer(async () => (await app()).getPost.execute(userId, id)),
+    ({ space, id }) => within(space, ({ getPost }, spaceId) => getPost.execute(spaceId, id)),
   );
 
   server.registerTool(
     "get_notes",
     { description: "A post's notes, in Markdown: the idea, a script, a checklist. Only the person sees them, and they are never posted.", inputSchema: id, annotations: read },
-    ({ id }) => answer(async () => (await app()).postNotes.get(userId, id)),
+    ({ space, id }) => within(space, ({ postNotes }, spaceId) => postNotes.get(spaceId, id)),
   );
 
   server.registerTool(
@@ -127,11 +145,10 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: id.extend(notesSchema.shape),
       annotations: { idempotentHint: true },
     },
-    ({ id, notes }) =>
-      answer(async () => {
-        const { postNotes } = await app();
-        await postNotes.save(userId, id, { notes });
-        return postNotes.get(userId, id);
+    ({ space, id, notes }) =>
+      within(space, async ({ postNotes }, spaceId) => {
+        await postNotes.save(spaceId, id, { notes });
+        return postNotes.get(spaceId, id);
       }),
   );
 
@@ -143,7 +160,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: id,
       annotations: read,
     },
-    ({ id }) => answer(async () => (await app()).getMetrics.execute(userId, id)),
+    ({ space, id }) => within(space, ({ getMetrics }, spaceId) => getMetrics.execute(spaceId, id)),
   );
 
   server.registerTool(
@@ -153,11 +170,10 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: id,
       annotations: { idempotentHint: true },
     },
-    ({ id }) =>
-      answer(async () => {
-        const container = await app();
-        await container.refreshMetrics.execute(userId, id);
-        return container.getMetrics.execute(userId, id);
+    ({ space, id }) =>
+      within(space, async (container, spaceId) => {
+        await container.refreshMetrics.execute(spaceId, id);
+        return container.getMetrics.execute(spaceId, id);
       }),
   );
 
@@ -167,18 +183,18 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       description:
         "Starts sending a file: a video (MP4 or MOV, up to 1 GB) or a JPEG image (up to 8 MB). Returns the file's id and one address per part of 20 MB. Send each part with a PUT of its bytes, as application/octet-stream, to its address: the answer gives its partNumber and etag. Then call finish_upload. The addresses last 6 hours and need no sign-in.",
       inputSchema: z.object({
+        ...inSpace,
         kind: z.enum(["video", "image"]),
         contentType: z.string().describe("video/mp4 or video/quicktime for a video, image/jpeg for an image."),
         size: z.number().int().positive().describe("The file's size in bytes."),
       }),
     },
-    (input) =>
-      answer(async () => {
+    ({ space, ...input }) =>
+      within(space, async (container, spaceId) => {
         const upload = newUploadSchema.safeParse(input);
         if (!upload.success) throw new AppError("invalid", upload.error.issues[0]!.message);
 
-        const container = await app();
-        const { id, partBytes } = await container.startUpload.execute(userId, upload.data);
+        const { id, partBytes } = await container.startUpload.execute(spaceId, upload.data);
         const parts = await Promise.all(
           Array.from({ length: Math.ceil(upload.data.size / partBytes) }, async (_, index) => ({
             partNumber: index + 1,
@@ -195,15 +211,15 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       description:
         "Joins the parts of a file sent with start_upload, once every part is sent. Give each part's partNumber and etag, as the answers gave them. A video needs its length and size, as Cadence cannot play it.",
       inputSchema: z.object({
+        ...inSpace,
         id: z.string().describe("The file's id, from start_upload."),
         parts: finishUploadSchema.shape.parts,
         video: z.object(videoSize).optional(),
       }),
     },
-    ({ id, parts, video }) =>
-      answer(async () => {
-        const container = await app();
-        await container.finishUpload.execute(userId, id, {
+    ({ space, id, parts, video }) =>
+      within(space, async (container, spaceId) => {
+        await container.finishUpload.execute(spaceId, id, {
           parts,
           video: video && { durationMs: Math.round(video.durationSeconds * 1000), width: video.width, height: video.height },
         });
@@ -217,17 +233,17 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       description:
         "Makes a post. A draft needs only a title, for an idea to finish later: write_notes then adds what it is about. One that is `ready`, goes out now or has a time needs everything: a video, an answer about AI, and a channel with its settings. Its video is a file from finish_upload (`videoId`), or a video at a public https address (`videoUrl`, MP4 or MOV, up to 1 GB), which Cadence downloads: then give its length and size. A thumbnail is a JPEG, as `thumbnailId` from start_upload or as `thumbnailUrl`. `when` is a draft, ready, aside (set aside), now, or a time in 5-minute steps.",
       inputSchema: z.object({
+        ...inSpace,
         ...files,
         ...z.object(details).partial().shape,
         title: details.title,
         when: whenSchema,
       }),
     },
-    ({ videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...post }) =>
-      answer(async () => {
-        const container = await app();
-        const given = await filesOf(container, userId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
-        return save(container, userId, undefined, { ...post, ...given });
+    ({ space, videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...post }) =>
+      within(space, async (container, spaceId) => {
+        const given = await filesOf(container, spaceId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
+        return save(container, spaceId, undefined, { ...post, ...given });
       }),
   );
 
@@ -238,12 +254,11 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: id.extend({ ...files, ...z.object(details).partial().shape }),
       annotations: { idempotentHint: true },
     },
-    ({ id, videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...changes }) =>
-      answer(async () => {
-        const container = await app();
-        const before = inputOf(await container.getPost.execute(userId, id));
-        const given = await filesOf(container, userId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
-        return save(container, userId, id, { ...before, ...changes, ...given });
+    ({ space, id, videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...changes }) =>
+      within(space, async (container, spaceId) => {
+        const before = inputOf(await container.getPost.execute(spaceId, id));
+        const given = await filesOf(container, spaceId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
+        return save(container, spaceId, id, { ...before, ...changes, ...given });
       }),
   );
 
@@ -254,21 +269,19 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: id.extend({ when: whenSchema }),
       annotations: { idempotentHint: true },
     },
-    ({ id, when }) =>
-      answer(async () => {
-        const container = await app();
-        return save(container, userId, id, { ...inputOf(await container.getPost.execute(userId, id)), when });
+    ({ space, id, when }) =>
+      within(space, async (container, spaceId) => {
+        return save(container, spaceId, id, { ...inputOf(await container.getPost.execute(spaceId, id)), when });
       }),
   );
 
   server.registerTool(
     "retry_post",
     { description: "Sends a post again, now, to the channels it failed on. The others stay as they are.", inputSchema: id },
-    ({ id }) =>
-      answer(async () => {
-        const container = await app();
-        await container.retryPost.execute(userId, id);
-        return container.getPost.execute(userId, id);
+    ({ space, id }) =>
+      within(space, async (container, spaceId) => {
+        await container.retryPost.execute(spaceId, id);
+        return container.getPost.execute(spaceId, id);
       }),
   );
 
@@ -279,6 +292,6 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: id,
       annotations: { destructiveHint: true },
     },
-    ({ id }) => answer(async () => (await app()).deletePost.execute(userId, id)),
+    ({ space, id }) => within(space, ({ deletePost }, spaceId) => deletePost.execute(spaceId, id)),
   );
 }

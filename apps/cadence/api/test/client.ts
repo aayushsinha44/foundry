@@ -79,12 +79,21 @@ export async function createClient() {
     }
   };
 
-  /** Creates a user with a password, and returns a function that makes requests as them. */
+  /**
+   * Creates a user with a password, and returns a function that makes requests as them. Posts, channels and files
+   * are those of their first space, so `/api/posts` is `/api/spaces/<id>/posts`. Linking a channel is outside spaces.
+   */
   const signUp = async (name: string) => {
     const body = { name, email: `${name.toLowerCase()}@example.com`, password: "correct-horse" };
     const session = cookiesFrom(await request("/api/auth/sign-up/email", { body }));
-    return (path: string, { cookie, ...options }: Options = {}) =>
-      request(path, { ...options, cookie: [session, cookie].filter(Boolean).join("; ") });
+    const [space] = await (await request("/api/spaces", { cookie: session })).json<{ id: string }[]>();
+    const inSpace = (path: string) =>
+      /^\/api\/channels\/\w+\/(connect|callback)/.test(path) ? path : path.replace(/^\/api\/(posts|channels|media)/, `/api/spaces/${space!.id}/$1`);
+    return Object.assign(
+      (path: string, { cookie, ...options }: Options = {}) =>
+        request(inSpace(path), { ...options, cookie: [session, cookie].filter(Boolean).join("; ") }),
+      { space: space!.id },
+    );
   };
 
   return { request, signUp, signInWithGoogle, sent, queued, env, db: env.DB, dispose: platform.dispose };

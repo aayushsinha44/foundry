@@ -8,39 +8,43 @@ import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { movePost } from "../../lib/move-post";
 import { readPost } from "../../lib/post-form";
+import { apiOf, pathIn } from "../../lib/space";
 import type { Route } from "./+types/edit-post";
 
 export const meta: Route.MetaFunction = ({ loaderData }) => titleOf(loaderData?.post.title ?? "Post");
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const [post, channels] = await Promise.all([load<PostWithVideo>(`/api/posts/${params.postId}`), load<Channel[]>("/api/channels")]);
+  const api = apiOf(params.spaceId);
+  const [post, channels] = await Promise.all([load<PostWithVideo>(`${api}/posts/${params.postId}`), load<Channel[]>(`${api}/channels`)]);
   return { post, channels };
 }
 
 /** POST saves the post, PATCH sets it aside or brings it back, or tries its failed channels again, DELETE deletes it with its files. */
 export async function clientAction({ request, params }: Route.ClientActionArgs) {
-  const path = `/api/posts/${params.postId}`;
+  const path = `${apiOf(params.spaceId)}/posts/${params.postId}`;
+  const page = pathIn(params.spaceId, `/posts/${params.postId}`);
+  const home = pathIn(params.spaceId, "/home");
 
   if (request.method === "PATCH") {
     const state = (await request.formData()).get("state");
     if (state === "aside" || state === "draft") {
-      const { error } = await movePost(params.postId, state);
+      const { error } = await movePost(params.spaceId, params.postId, state);
       if (error) return { error };
-      return state === "aside" ? redirectWithFlash("/home", "📦", "Set aside, for later") : redirectWithFlash(`/posts/${params.postId}`, "📝", "It is a draft again");
+      return state === "aside" ? redirectWithFlash(home, "📦", "Set aside, for later") : redirectWithFlash(page, "📝", "It is a draft again");
     }
     const { error } = await change(`${path}/retry`, { body: {} });
-    return error ? { error } : redirectWithFlash(path.replace("/api", ""), "🔁", "It goes out again within a minute");
+    return error ? { error } : redirectWithFlash(page, "🔁", "It goes out again within a minute");
   }
 
   if (request.method === "DELETE") {
     const { error } = await change(path, { method: "DELETE" });
-    return error ? { error } : redirectWithFlash("/home", "🧹", "The post is deleted");
+    return error ? { error } : redirectWithFlash(home, "🧹", "The post is deleted");
   }
 
   const { data: body, error } = await readPost(request);
   if (!body) return { error };
   const saved = await change(path, { method: "PUT", body });
-  return saved.error ? { error: saved.error } : redirectWithFlash("/home", "✨", "Your post is saved");
+  return saved.error ? { error: saved.error } : redirectWithFlash(home, "✨", "Your post is saved");
 }
 
 export default function EditPost({ loaderData: { post, channels }, actionData }: Route.ComponentProps) {

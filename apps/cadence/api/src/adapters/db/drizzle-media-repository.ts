@@ -11,9 +11,13 @@ export class DrizzleMediaRepository implements MediaRepository {
     await this.db.insert(media).values({ ...row, status: "uploading" });
   }
 
-  async find(userId: string, id: string) {
-    const [row] = await this.db.select().from(media).where(and(eq(media.userId, userId), eq(media.id, id)));
+  async find(spaceId: string, id: string) {
+    const [row] = await this.db.select().from(media).where(and(eq(media.spaceId, spaceId), eq(media.id, id)));
     return row && (row satisfies StoredMedia);
+  }
+
+  list(spaceId: string): Promise<StoredMedia[]> {
+    return this.db.select().from(media).where(eq(media.spaceId, spaceId));
   }
 
   async findById(id: string) {

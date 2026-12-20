@@ -7,7 +7,7 @@ export const posts = sqliteTable(
   "posts",
   {
     id: text().primaryKey(),
-    userId: text().notNull(),
+    spaceId: text().notNull(),
     videoId: text(),
     thumbnailId: text(),
     title: text().notNull(),
@@ -24,6 +24,6 @@ export const posts = sqliteTable(
   },
   (table) => [
     // In the order posts are listed, so that a page reads only its own rows.
-    index("posts_user_created").on(table.userId, table.createdAt, table.id),
+    index("posts_space_created").on(table.spaceId, table.createdAt, table.id),
   ],
 );

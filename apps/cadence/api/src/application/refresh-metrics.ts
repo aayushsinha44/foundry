@@ -14,8 +14,8 @@ export class RefreshMetrics {
   ) {}
 
   /** Every linked channel is read even when one fails, and what failed is said after. */
-  async execute(userId: string, postId: string, now = new Date()) {
-    const published = await this.metrics.publishedOn(userId, postId);
+  async execute(spaceId: string, postId: string, now = new Date()) {
+    const published = await this.metrics.publishedOn(spaceId, postId);
     if (published.length === 0) throw new AppError("not_found", "This post is not out on any channel yet.");
     const targets = published.filter(({ linked }) => linked);
     if (targets.length === 0) throw new AppError("conflict", "This post's channels are unlinked. Link them again to read its metrics.");

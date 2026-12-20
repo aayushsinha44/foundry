@@ -3,7 +3,7 @@ import { and, asc, eq, inArray, isNull, notExists, notInArray } from "drizzle-or
 import type { LinkedAccount, Tokens } from "../../application/ports/channel-provider";
 import type { ChannelRepository } from "../../application/ports/channel-repository";
 import type { Db } from "./db";
-import { channels, postTargets, users } from "./schema";
+import { channels, postTargets, spaceMembers, users } from "./schema";
 
 /** What may leave the API: never the tokens. */
 const visible = {
@@ -21,22 +21,22 @@ const WENT_OUT: TargetStatus[] = ["posting", "processing", "published"];
 export class DrizzleChannelRepository implements ChannelRepository {
   constructor(private db: Db) {}
 
-  list(userId: string) {
-    return this.db.select(visible).from(channels).where(and(eq(channels.userId, userId), isNull(channels.unlinkedAt))).orderBy(asc(channels.platform), asc(channels.name));
+  list(spaceId: string) {
+    return this.db.select(visible).from(channels).where(and(eq(channels.spaceId, spaceId), isNull(channels.unlinkedAt))).orderBy(asc(channels.platform), asc(channels.name));
   }
 
-  async findMany(userId: string, ids: string[]) {
+  async findMany(spaceId: string, ids: string[]) {
     if (ids.length === 0) return [];
-    return this.db.select(visible).from(channels).where(and(eq(channels.userId, userId), inArray(channels.id, ids), isNull(channels.unlinkedAt)));
+    return this.db.select(visible).from(channels).where(and(eq(channels.spaceId, spaceId), inArray(channels.id, ids), isNull(channels.unlinkedAt)));
   }
 
-  async save(userId: string, platform: PlatformId, { externalId, expiresAt, ...account }: LinkedAccount) {
+  async save(spaceId: string, platform: PlatformId, { externalId, expiresAt, ...account }: LinkedAccount) {
     // Linking again makes a revoked or unlinked channel work again, with its posts.
     const changes = { ...account, tokenExpiresAt: expiresAt, status: "linked" as const, unlinkedAt: null, updatedAt: new Date() };
     const [saved] = await this.db
       .insert(channels)
-      .values({ id: crypto.randomUUID(), userId, platform, externalId, ...changes })
-      .onConflictDoUpdate({ target: [channels.userId, channels.platform, channels.externalId], set: changes })
+      .values({ id: crypto.randomUUID(), spaceId, platform, externalId, ...changes })
+      .onConflictDoUpdate({ target: [channels.spaceId, channels.platform, channels.externalId], set: changes })
       .returning(visible);
     return saved!;
   }
@@ -45,7 +45,7 @@ export class DrizzleChannelRepository implements ChannelRepository {
     const [row] = await this.db
       .select({
         ...visible,
-        userId: channels.userId,
+        spaceId: channels.spaceId,
         externalId: channels.externalId,
         accessToken: channels.accessToken,
         refreshToken: channels.refreshToken,
@@ -53,7 +53,8 @@ export class DrizzleChannelRepository implements ChannelRepository {
         ownerEmail: users.email,
       })
       .from(channels)
-      .innerJoin(users, eq(users.id, channels.userId))
+      .innerJoin(spaceMembers, and(eq(spaceMembers.spaceId, channels.spaceId), eq(spaceMembers.role, "owner")))
+      .innerJoin(users, eq(users.id, spaceMembers.userId))
       .where(and(eq(channels.id, id), isNull(channels.unlinkedAt)));
     return row;
   }
@@ -80,8 +81,8 @@ export class DrizzleChannelRepository implements ChannelRepository {
     return changed.length > 0;
   }
 
-  async unlink(userId: string, id: string) {
-    const [found] = await this.findMany(userId, [id]);
+  async unlink(spaceId: string, id: string) {
+    const [found] = await this.findMany(spaceId, [id]);
     if (!found) return false;
     await this.db.batch([
       this.db.delete(postTargets).where(and(eq(postTargets.channelId, id), notInArray(postTargets.status, WENT_OUT))),

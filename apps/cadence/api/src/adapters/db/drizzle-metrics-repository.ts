@@ -17,13 +17,13 @@ const isPublished = and(eq(postTargets.status, "published"), isNotNull(postTarge
 export class DrizzleMetricsRepository implements MetricsRepository {
   constructor(private db: Db) {}
 
-  async publishedOn(userId: string, postId: string) {
+  async publishedOn(spaceId: string, postId: string) {
     const rows = await this.db
       .select(published)
       .from(postTargets)
       .innerJoin(posts, eq(posts.id, postTargets.postId))
       .innerJoin(channels, eq(channels.id, postTargets.channelId))
-      .where(and(eq(posts.userId, userId), eq(posts.id, postId), isPublished));
+      .where(and(eq(posts.spaceId, spaceId), eq(posts.id, postId), isPublished));
     return rows as PublishedTarget[];
   }
 
@@ -35,9 +35,9 @@ export class DrizzleMetricsRepository implements MetricsRepository {
       .onConflictDoUpdate({ target: [postMetrics.targetId, postMetrics.day], set: values });
   }
 
-  async history(userId: string, postId: string) {
+  async history(spaceId: string, postId: string) {
     const [targets, rows] = await Promise.all([
-      this.publishedOn(userId, postId),
+      this.publishedOn(spaceId, postId),
       this.db
         .select({ targetId: postMetrics.targetId, day: postMetrics.day, readAt: postMetrics.readAt, metrics: postMetrics.metrics, note: postMetrics.note })
         .from(postMetrics)

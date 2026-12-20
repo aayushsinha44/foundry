@@ -11,14 +11,20 @@ export default [
   route("terms", "routes/terms.tsx"),
   route("privacy", "routes/privacy.tsx"),
   layout("routes/app/layout.tsx", { id: "app" }, [
-    route("home", "routes/app/home.tsx", [route("new", "routes/app/new-draft.tsx", { id: "home-new" })]),
-    route("calendar", "routes/app/calendar.tsx", { id: "calendar" }, [route(":day", "routes/app/calendar-day.tsx")]),
-    route("board", "routes/app/board.tsx", [route("new", "routes/app/new-draft.tsx", { id: "board-new" })]),
-    route("channels", "routes/app/channels.tsx"),
+    // Pages without a space open in the one last used.
+    ...["home", "calendar", "board", "channels", "posts"].map((page) => route(`${page}/*`, "routes/app/open-space.ts", { id: `open-${page}` })),
     route("agents", "routes/app/agents.tsx"),
-    route("posts/new", "routes/app/new-post.tsx"),
-    route("posts/:postId", "routes/app/edit-post.tsx"),
-    route("posts/:postId/notes", "routes/app/post-notes.tsx"),
-    route("posts/:postId/metrics", "routes/app/post-metrics.tsx"),
+    route("spaces/new", "routes/app/new-space.tsx"),
+    route("s/:spaceId", "routes/app/space.tsx", [
+      route("home", "routes/app/home.tsx", [route("new", "routes/app/new-draft.tsx", { id: "home-new" })]),
+      route("calendar", "routes/app/calendar.tsx", { id: "calendar" }, [route(":day", "routes/app/calendar-day.tsx")]),
+      route("board", "routes/app/board.tsx", [route("new", "routes/app/new-draft.tsx", { id: "board-new" })]),
+      route("channels", "routes/app/channels.tsx"),
+      route("settings", "routes/app/settings.tsx"),
+      route("posts/new", "routes/app/new-post.tsx"),
+      route("posts/:postId", "routes/app/edit-post.tsx"),
+      route("posts/:postId/notes", "routes/app/post-notes.tsx"),
+      route("posts/:postId/metrics", "routes/app/post-metrics.tsx"),
+    ]),
   ]),
 ] satisfies RouteConfig;

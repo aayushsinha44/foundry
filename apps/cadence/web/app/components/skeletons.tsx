@@ -106,6 +106,26 @@ export function ChannelsSkeleton() {
   );
 }
 
+/** The Settings page: the space's name, then deleting it. */
+export function SettingsSkeleton() {
+  return (
+    <div className="mx-auto max-w-2xl">
+      <Loading>
+        <Heading action={false} />
+        <Card>
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-28" />
+          </div>
+        </Card>
+        <Card>
+          <Skeleton className="h-10 w-full" />
+        </Card>
+      </Loading>
+    </div>
+  );
+}
+
 /** The Agents page: the setup steps, then the connected agents. */
 export function AgentsSkeleton() {
   return (
@@ -241,11 +261,11 @@ export function AuthSkeleton() {
 
 /** Which page an address is, for its loading outline. Pages inside another, such as a calendar day, are that page. */
 export function pageOf(path: string) {
-  const [, first = "", , inside] = path.split("/");
+  const [, first = "", , inside] = path.replace(/^\/s\/[^/]+/, "").split("/");
   if (first === "") return "landing";
   if (first === "sign-in" || first === "sign-up") return "auth";
   if (first === "posts" && (inside === "metrics" || inside === "notes")) return inside;
-  if (first === "home" || first === "calendar" || first === "board" || first === "channels" || first === "posts" || first === "agents") return first;
+  if (first === "home" || first === "calendar" || first === "board" || first === "channels" || first === "settings" || first === "posts" || first === "agents") return first;
   return "other";
 }
 
@@ -254,6 +274,7 @@ export function SkeletonFor({ path }: { path: string }) {
   const page = pageOf(path);
   if (page === "calendar") return <CalendarSkeleton />;
   if (page === "board") return <BoardSkeleton />;
+  if (page === "settings") return <SettingsSkeleton />;
   if (page === "channels") return <ChannelsSkeleton />;
   if (page === "agents") return <AgentsSkeleton />;
   if (page === "posts") return <PostSkeleton />;

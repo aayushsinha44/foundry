@@ -7,7 +7,7 @@ export const channels = sqliteTable(
   "channels",
   {
     id: text().primaryKey(),
-    userId: text().notNull(),
+    spaceId: text().notNull(),
     platform: text({ enum: platformIds }).notNull(),
     /** The platform's own id for the account. */
     externalId: text().notNull(),
@@ -24,7 +24,7 @@ export const channels = sqliteTable(
     ...timestamps,
   },
   (table) => [
-    index("channels_user_id").on(table.userId),
-    uniqueIndex("channels_user_account").on(table.userId, table.platform, table.externalId),
+    index("channels_space_id").on(table.spaceId),
+    uniqueIndex("channels_space_account").on(table.spaceId, table.platform, table.externalId),
   ],
 );

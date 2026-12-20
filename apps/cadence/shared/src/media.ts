@@ -59,5 +59,5 @@ export type Media = {
   height: number | null;
 };
 
-/** Where the browser can load a file that was uploaded, as its owner. */
-export const mediaUrl = (id: string) => `/api/media/${id}/file`;
+/** Where the browser can load a file that was uploaded, for the people in its space. */
+export const mediaUrl = (spaceId: string, id: string) => `/api/spaces/${spaceId}/media/${id}/file`;

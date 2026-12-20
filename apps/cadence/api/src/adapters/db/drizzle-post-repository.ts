@@ -26,7 +26,7 @@ const selectTargets = (db: Db) =>
     .from(postTargets);
 type TargetRow = Awaited<ReturnType<typeof selectTargets>>[number];
 
-const toPost = ({ userId, createdAt, updatedAt, publishAt, ...row }: PostRow, targets: TargetRow[]): Post => ({
+const toPost = ({ spaceId, createdAt, updatedAt, publishAt, ...row }: PostRow, targets: TargetRow[]): Post => ({
   ...row,
   createdAt: createdAt.toISOString(),
   publishAt: publishAt?.toISOString() ?? null,
@@ -38,18 +38,18 @@ const toPost = ({ userId, createdAt, updatedAt, publishAt, ...row }: PostRow, ta
 export class DrizzlePostRepository implements PostRepository {
   constructor(private db: Db) {}
 
-  async list(userId: string, { after, from, to, postedSince, stages, size }: PostQuery & { size: number }) {
+  async list(spaceId: string, { after, from, to, postedSince, stages, size }: PostQuery & { size: number }) {
     const rows = await this.db
       .select(columns)
       .from(posts)
       .where(
         and(
-          eq(posts.userId, userId),
+          eq(posts.spaceId, spaceId),
           from ? gte(posts.publishAt, new Date(from)) : undefined,
           to ? lt(posts.publishAt, new Date(to)) : undefined,
           postedSince ? this.isOpenOrSince(new Date(postedSince)) : undefined,
           stages ? or(...stages.split(",").map((stage) => this.isIn(stage as Stage))) : ne(posts.state, "aside"),
-          after ? this.isAfter(userId, after) : undefined,
+          after ? this.isAfter(spaceId, after) : undefined,
         ),
       )
       .orderBy(desc(posts.createdAt), desc(posts.id))
@@ -86,27 +86,27 @@ export class DrizzlePostRepository implements PostRepository {
   }
 
   /** Posts listed after the post `id`: newest first, then by id, as ids are random. Never an offset. */
-  private isAfter(userId: string, id: string) {
+  private isAfter(spaceId: string, id: string) {
     const last = alias(posts, "last");
     const position = this.db
       .select({ createdAt: last.createdAt, id: last.id })
       .from(last)
-      .where(and(eq(last.userId, userId), eq(last.id, id)));
+      .where(and(eq(last.spaceId, spaceId), eq(last.id, id)));
     return sql`(${posts.createdAt}, ${posts.id}) < ${position}`;
   }
 
-  async find(userId: string, id: string) {
+  async find(spaceId: string, id: string) {
     const [[row], targets] = await Promise.all([
-      this.db.select(columns).from(posts).where(this.isOwn(userId, id)),
+      this.db.select(columns).from(posts).where(this.isOwn(spaceId, id)),
       selectTargets(this.db).where(eq(postTargets.postId, id)).orderBy(chosenOrder),
     ]);
     return row && toPost(row, targets);
   }
 
-  async save(userId: string, id: string, { targets: chosen, when, ...details }: PostInput, publishAt: Date | null) {
+  async save(spaceId: string, id: string, { targets: chosen, when, ...details }: PostInput, publishAt: Date | null) {
     const state = isUnfinished(when.type) ? (when.type as IdleState) : ("ready" as const);
     const post = { ...details, publishAt, state };
-    const values = { id, userId, ...post };
+    const values = { id, spaceId, ...post };
     const status = publishAt ? ("scheduled" as const) : ("draft" as const);
     const targets = chosen.map((target: Target) => ({ id: crypto.randomUUID(), postId: id, ...target, status }));
 
@@ -118,25 +118,25 @@ export class DrizzlePostRepository implements PostRepository {
     return { targetIds: targets.map(({ id }) => id) };
   }
 
-  async findNotes(userId: string, id: string) {
-    const [row] = await this.db.select({ notes: posts.notes }).from(posts).where(this.isOwn(userId, id));
+  async findNotes(spaceId: string, id: string) {
+    const [row] = await this.db.select({ notes: posts.notes }).from(posts).where(this.isOwn(spaceId, id));
     return row?.notes;
   }
 
-  async saveNotes(userId: string, id: string, notes: string) {
-    const saved = await this.db.update(posts).set({ notes }).where(this.isOwn(userId, id)).returning({ id: posts.id });
+  async saveNotes(spaceId: string, id: string, notes: string) {
+    const saved = await this.db.update(posts).set({ notes }).where(this.isOwn(spaceId, id)).returning({ id: posts.id });
     return saved.length > 0;
   }
 
-  private isOwn(userId: string, id: string) {
-    return and(eq(posts.userId, userId), eq(posts.id, id));
+  private isOwn(spaceId: string, id: string) {
+    return and(eq(posts.spaceId, spaceId), eq(posts.id, id));
   }
 
-  async usesMedia(userId: string, mediaId: string) {
+  async usesMedia(spaceId: string, mediaId: string) {
     const [row] = await this.db
       .select({ id: posts.id })
       .from(posts)
-      .where(and(eq(posts.userId, userId), or(eq(posts.videoId, mediaId), eq(posts.thumbnailId, mediaId))))
+      .where(and(eq(posts.spaceId, spaceId), or(eq(posts.videoId, mediaId), eq(posts.thumbnailId, mediaId))))
       .limit(1);
     return row !== undefined;
   }

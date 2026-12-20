@@ -19,7 +19,7 @@ export class ImportMedia {
     private finishUpload: FinishUpload,
   ) {}
 
-  async execute(userId: string, { url, kind, video }: Source) {
+  async execute(spaceId: string, { url, kind, video }: Source) {
     if (!/^https:\/\//.test(url)) throw new AppError("invalid", "Give the file's address, starting with https://.");
     const response = await fetch(url).catch(() => undefined);
     if (!response?.ok || !response.body) throw new AppError("invalid", `Could not download ${url}.`);
@@ -27,11 +27,11 @@ export class ImportMedia {
     const size = Number(response.headers.get("content-length"));
     if (!size) throw new AppError("invalid", "The file's address must say its size (Content-Length).");
     const contentType = (response.headers.get("content-type") ?? "").split(";")[0]!.trim();
-    const { id } = await this.startUpload.execute(userId, { kind, contentType, size } as NewUpload);
+    const { id } = await this.startUpload.execute(spaceId, { kind, contentType, size } as NewUpload);
 
     const parts: UploadedPart[] = [];
     const send = async (bytes: Uint8Array) => {
-      parts.push(await this.uploadPart.execute(userId, id, parts.length + 1, bytes.buffer as ArrayBuffer));
+      parts.push(await this.uploadPart.execute(spaceId, id, parts.length + 1, bytes.buffer as ArrayBuffer));
     };
     // Chunks are kept until they make a part, and joined once, so no byte is copied twice.
     let chunks: Uint8Array[] = [];
@@ -59,7 +59,7 @@ export class ImportMedia {
     }
     if (length > 0 || parts.length === 0) await flush(length);
 
-    await this.finishUpload.execute(userId, id, { parts, video });
+    await this.finishUpload.execute(spaceId, id, { parts, video });
     return id;
   }
 }

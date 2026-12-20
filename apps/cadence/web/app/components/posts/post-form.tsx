@@ -1,8 +1,9 @@
-import { type Channel, type InstagramSettings, mediaUrl, type PostWithVideo, videoProblem, type YoutubeSettings } from "@cadence/shared";
+import { type Channel, type InstagramSettings, type PostWithVideo, videoProblem, type YoutubeSettings } from "@cadence/shared";
 import { Alert, Card, ChoiceField, CreatableField, SubmitButton, TextAreaField, TextField } from "@foundry/ui";
 import { AlignLeft, CalendarCheck, CircleCheck, PencilLine, Send, Sparkles, Tags, Type } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useContext, useRef, useState } from "react";
 import { Form, Link } from "react-router";
+import { FileUrl, useSpacePath } from "../../lib/space";
 import { useFile } from "../../lib/use-file";
 import { useLeaveWarning } from "../../lib/use-leave-warning";
 import { InstagramFields } from "./instagram-fields";
@@ -27,9 +28,11 @@ const submits: Record<Choice, { label: string; icon: ReactNode }> = {
 /** Everything about a post: the video once, what is said about it, and each platform's settings. */
 export function PostForm({ post, channels, scheduleAt, error }: Props) {
   const [when, setWhen] = useState<Choice>(() => (scheduleAt ? "schedule" : choiceOf(post)));
+  const urlOf = useContext(FileUrl);
+  const path = useSpacePath();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const video = useFile<VideoFile>(post?.video ? { ...post.video, url: mediaUrl(post.video.id) } : null);
-  const thumbnail = useFile(post?.thumbnailId ? { id: post.thumbnailId, url: mediaUrl(post.thumbnailId) } : null);
+  const video = useFile<VideoFile>(post?.video ? { ...post.video, url: urlOf(post.video.id) } : null);
+  const thumbnail = useFile(post?.thumbnailId ? { id: post.thumbnailId, url: urlOf(post.thumbnailId) } : null);
   // A new post starts with no channel, so that each one is chosen on purpose. With only one, it is that one.
   const [chosen, setChosen] = useState(
     () => new Set(post ? post.targets.map(({ channelId }) => channelId) : channels.length === 1 ? [channels[0]!.id] : []),
@@ -102,7 +105,7 @@ export function PostForm({ post, channels, scheduleAt, error }: Props) {
         </div>
         {channels.length === 0 && (
           <p className="text-sm">
-            <Link to="/channels" className="font-medium text-brand-ink hover:underline">
+            <Link to={path("/channels")} className="font-medium text-brand-ink hover:underline">
               Link a channel
             </Link>{" "}
             before the post is ready. A draft does not need one.

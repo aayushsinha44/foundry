@@ -6,7 +6,7 @@ import { pictureUrl, samplePosts } from "../components/landing/sample";
 import { SampleQueue } from "../components/landing/sample-queue";
 import { Showcase } from "../components/landing/showcase";
 import { Steps } from "../components/landing/steps";
-import { ThumbnailUrl } from "../components/posts/post-thumbnail";
+import { FileUrl } from "../lib/space";
 import { SiteFooter } from "../components/site-footer";
 import { APP_NAME } from "../lib/app-name";
 import { getUser } from "../lib/auth";
@@ -30,7 +30,7 @@ export default function Landing() {
   const posts = samplePosts();
 
   return (
-    <ThumbnailUrl value={pictureUrl}>
+    <FileUrl value={pictureUrl}>
       <SiteHeader name={APP_NAME}>
         <Link to="/sign-in" className={buttonClass({ variant: "secondary" })}>
           Sign in
@@ -75,6 +75,6 @@ export default function Landing() {
         </section>
       </main>
       <SiteFooter />
-    </ThumbnailUrl>
+    </FileUrl>
   );
 }

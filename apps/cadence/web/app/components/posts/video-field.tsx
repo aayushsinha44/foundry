@@ -16,10 +16,10 @@ const minutes = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.round(
 /** The post's video: uploaded once, as soon as it is chosen, while the rest is filled in. */
 export function VideoField({ video, videoRef }: Props) {
   const choose = (file: File) =>
-    video.start(async (onProgress) => {
+    video.start(async (onProgress, spaceId) => {
       const contentType = file.type === "video/quicktime" ? "video/quicktime" : "video/mp4";
       const { url, ...info } = await readVideo(file);
-      const id = await upload(file, { kind: "video", contentType, size: file.size }, info, onProgress);
+      const id = await upload(spaceId, file, { kind: "video", contentType, size: file.size }, info, onProgress);
       return { id, url, size: file.size, ...info };
     });
 

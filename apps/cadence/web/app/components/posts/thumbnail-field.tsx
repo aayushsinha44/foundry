@@ -16,9 +16,9 @@ type Props = {
 /** The picture shown before the video plays: a frame of the video, or an image. Optional. */
 export function ThumbnailField({ thumbnail, videoRef, hasVideo }: Props) {
   const send = (makeJpeg: () => Promise<Blob>) =>
-    thumbnail.start(async (onProgress) => {
+    thumbnail.start(async (onProgress, spaceId) => {
       const jpeg = await makeJpeg();
-      const id = await upload(jpeg, { kind: "image", contentType: "image/jpeg", size: jpeg.size }, undefined, onProgress);
+      const id = await upload(spaceId, jpeg, { kind: "image", contentType: "image/jpeg", size: jpeg.size }, undefined, onProgress);
       return { id, url: URL.createObjectURL(jpeg) };
     });
 

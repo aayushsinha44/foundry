@@ -9,7 +9,7 @@ export function StageFilter() {
   const navigate = useNavigate();
   // What was just pressed shows at once, before its posts arrive.
   const next = useNavigation().location;
-  const current = next?.pathname === "/home" ? new URLSearchParams(next.search) : params;
+  const current = next?.pathname.endsWith("/home") ? new URLSearchParams(next.search) : params;
   const chosen = current.get("stages")?.split(",") ?? [];
 
   const toggle = (id: string) => {

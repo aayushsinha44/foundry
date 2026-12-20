@@ -9,7 +9,7 @@ afterAll(() => client.dispose());
 
 test("linking YouTube asks Google for lasting upload access, and comes back here", async () => {
   const asha = await client.signUp("Asha");
-  const response = await asha("/api/channels/youtube/connect");
+  const response = await asha(`/api/channels/youtube/connect?space=${asha.space}`);
   const google = new URL(response.headers.get("location")!);
 
   expect(google.origin + google.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
@@ -23,7 +23,7 @@ test("a linked YouTube channel is listed, without its tokens, which are stored e
   const asha = await client.signUp("Ravi");
   const response = await link(asha, "youtube", youtubeAnswers());
 
-  expect(response.headers.get("location")).toBe("/channels");
+  expect(response.headers.get("location")).toBe(`/s/${asha.space}/channels`);
   expect(decodeURIComponent(response.headers.get("set-cookie") ?? "")).toContain("Asha Cooks is linked");
   expect(await (await asha("/api/channels")).json()).toEqual([
     { id: expect.any(String), platform: "youtube", name: "Asha Cooks", handle: "@ashacooks", avatarUrl: "https://yt.example/a.jpg", status: "linked" },
@@ -56,7 +56,7 @@ test("every Instagram account the user shared is linked", async () => {
   const kiran = await client.signUp("Kiran2");
   const response = await link(kiran, "instagram", instagramAnswers([firstInstagram, secondInstagram]));
 
-  expect(response.headers.get("location")).toBe("/channels");
+  expect(response.headers.get("location")).toBe(`/s/${kiran.space}/channels`);
   expect(decodeURIComponent(response.headers.get("set-cookie") ?? "")).toContain("Asha and asha.travels are linked");
   expect(await (await kiran("/api/channels")).json()).toMatchObject([
     { platform: "instagram", name: "Asha", handle: "@asha.cooks" },

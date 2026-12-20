@@ -1,7 +1,7 @@
 import { type Channel, type PlatformId, platforms } from "@cadence/shared";
 import { buttonClass, Card, Chip, ConfirmButton } from "@foundry/ui";
 import { Link2, RefreshCw, Unlink } from "lucide-react";
-import { Form } from "react-router";
+import { Form, useParams } from "react-router";
 import { PlatformLogo } from "../platforms/platform-logo";
 import { ChannelLabel } from "./channel-label";
 
@@ -16,7 +16,7 @@ const what: Record<PlatformId, string> = {
  */
 export function PlatformChannels({ platform, channels }: { platform: PlatformId; channels: Channel[] }) {
   const { name } = platforms[platform];
-  const connect = `/api/channels/${platform}/connect`;
+  const connect = `/api/channels/${platform}/connect?space=${useParams().spaceId}`;
   const button = buttonClass({ variant: "secondary", size: "small" });
 
   return (

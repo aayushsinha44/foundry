@@ -5,17 +5,19 @@ import { Form, Link } from "react-router";
 import { hasFailed, whenOf } from "../../lib/stage";
 import { PostThumbnail } from "../posts/post-thumbnail";
 import { TargetBadge } from "../posts/target-status";
+import { useSpacePath } from "../../lib/space";
 
 /**
  * A post on the board: a small thumbnail beside its title, its time and each channel's status. Red if a channel
  * failed. One with a time can go back to being ready, until it starts going out.
  */
 export function BoardCard({ post, channels }: { post: Post; channels: Channel[] }) {
+  const path = useSpacePath();
   const failed = hasFailed(post);
 
   return (
     <article className={`rounded-lg border bg-surface shadow-xs ${failed ? "border-danger" : "border-line hover:border-line-strong"}`}>
-      <Link to={`/posts/${post.id}`} className="group flex gap-3 rounded-lg p-2 focus-visible:outline-2 focus-visible:outline-brand">
+      <Link to={path(`/posts/${post.id}`)} className="group flex gap-3 rounded-lg p-2 focus-visible:outline-2 focus-visible:outline-brand">
         <div className="aspect-[9/16] w-12 shrink-0 self-start overflow-hidden rounded-md bg-subtle">
           <PostThumbnail post={post} />
         </div>

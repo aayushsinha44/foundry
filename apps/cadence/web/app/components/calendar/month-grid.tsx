@@ -2,7 +2,7 @@ import type { Post } from "@cadence/shared";
 import { useContext } from "react";
 import { Link, useSearchParams } from "react-router";
 import { dayKey } from "../../lib/calendar";
-import { ThumbnailUrl } from "../posts/post-thumbnail";
+import { FileUrl } from "../../lib/space";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -19,7 +19,7 @@ type Props = { days: Date[]; month: Date; postsByDay: Map<string, Post[]> };
 export function MonthGrid({ days, month, postsByDay }: Props) {
   const today = dayKey(new Date());
   const [params] = useSearchParams();
-  const urlOf = useContext(ThumbnailUrl);
+  const urlOf = useContext(FileUrl);
 
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface">
