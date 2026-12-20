@@ -50,6 +50,13 @@
       "when": 1797782491610,
       "tag": "0006_metrics_details",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797783062464,
+      "tag": "0007_unlinked_channels",
+      "breakpoints": true
     }
   ]
 }

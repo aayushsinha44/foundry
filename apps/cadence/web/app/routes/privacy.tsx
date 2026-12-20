@@ -108,7 +108,8 @@ export default function Privacy() {
       <LegalSection title="How long it is kept, and deleting it">
         <p>
           Your account and what you scheduled are kept until you ask for them to be deleted. A post's
-          statistics are deleted with the post, or when you unlink its channel. A video is
+          statistics are deleted with the post. Unlinking a channel deletes its tokens at once, and keeps its
+          name and id only while a post went out to it. A video is
           deleted from storage once it is posted to every channel it was for, and only its thumbnail
           is kept. The owner may delete any
           account or data at any time, as the app is not a service.

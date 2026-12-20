@@ -6,12 +6,16 @@ export type ChannelWithTokens = Channel & Tokens & { userId: string; externalId:
 
 export interface ChannelRepository {
   list(userId: string): Promise<Channel[]>;
-  /** Only the user's own. */
+  /** Only the user's own, and linked. */
   findMany(userId: string, ids: string[]): Promise<Channel[]>;
-  /** Links the account, or refreshes it if the user linked it before. Tokens are already encrypted. */
+  /** Links the account, or the same channel again if the user linked it before, with the posts that went out to it. Tokens are already encrypted. */
   save(userId: string, platform: PlatformId, account: LinkedAccount): Promise<Channel>;
-  /** Also takes the channel off every post. */
-  delete(userId: string, id: string): Promise<boolean>;
+  /**
+   * Forgets the channel's tokens and takes it off every post that has not gone out. Its record stays, hidden,
+   * while a post went out to it. False if it is not linked.
+   */
+  unlink(userId: string, id: string): Promise<boolean>;
+  /** Undefined once unlinked. */
   withTokens(id: string): Promise<ChannelWithTokens | undefined>;
   /** Every linked channel, for the daily check. */
   allLinked(): Promise<string[]>;
