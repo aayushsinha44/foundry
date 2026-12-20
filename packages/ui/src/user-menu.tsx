@@ -14,7 +14,7 @@ export function UserMenu({ user, children }: Props) {
   const trigger = (
     <>
       <Avatar name={user.name} />
-      <ChevronDown className="size-4 text-muted" />
+      <ChevronDown className="size-4 shrink-0 text-muted" />
     </>
   );
   const header = (
