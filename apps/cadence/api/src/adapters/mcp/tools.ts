@@ -107,7 +107,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "get_metrics",
     {
       description:
-        "How a post does on each channel it is out on: views, watch time, likes, comments, shares and whatever else the platform gives, as totals since it went out, one entry per day, oldest first. Times are in seconds and rates in percent. A metric left out was not given by the platform, and is not 0. Only days it was refreshed are there: call refresh_metrics for today's.",
+        "How a post does on each channel it is out on: views, watch time, likes, comments, shares and whatever else the platform gives, as totals since it went out, one entry per day, oldest first. `details` has what YouTube says beyond totals: activity each day, how much of the audience is still watching at each moment (`watched` can pass 1 when people replay), and views by traffic source, search, country, device and more. Times are in seconds and rates in percent. A metric left out was not given by the platform, and is not 0. Only days it was refreshed are there: call refresh_metrics for today's.",
       inputSchema: id,
       annotations: read,
     },

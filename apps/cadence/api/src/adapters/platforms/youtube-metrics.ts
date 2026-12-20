@@ -1,26 +1,11 @@
-import type { MetricId, Metrics } from "@cadence/shared";
-import type { MetricsSource } from "../../application/ports/metrics-source";
+import type { Metrics } from "@cadence/shared";
+import type { MetricsSource, Reading } from "../../application/ports/metrics-source";
 import { PublishError } from "../../application/ports/publisher";
 import { answerOf } from "./platform-error";
+import { youtubeDetails } from "./youtube-details";
+import { analyticsNames, metricsOf, youtubeReport } from "./youtube-report";
 
 type Statistics = { viewCount?: string; likeCount?: string; dislikeCount?: string; commentCount?: string };
-type Report = { columnHeaders: { name: string }[]; rows?: number[][] };
-
-/** YouTube Analytics' names for what the video itself does not say. */
-const analytics: Record<string, MetricId> = {
-  engagedViews: "engagedViews",
-  estimatedMinutesWatched: "watchTime",
-  averageViewDuration: "averageWatchTime",
-  averageViewPercentage: "averageWatched",
-  shares: "shares",
-  videosAddedToPlaylists: "playlistAdds",
-  videosRemovedFromPlaylists: "playlistRemoves",
-  subscribersGained: "subscribersGained",
-  subscribersLost: "subscribersLost",
-};
-
-/** YouTube's first day: a report needs a start, and this asks for a video's whole life. */
-const BEGINNING = "2005-02-14";
 
 /**
  * Views, likes and comments come from the video, which is up to date. The rest comes from YouTube
@@ -28,15 +13,14 @@ const BEGINNING = "2005-02-14";
  */
 export class YoutubeMetrics implements MetricsSource {
   async read(accessToken: string, videoId: string) {
-    const headers = { Authorization: `Bearer ${accessToken}` };
-    const [counts, report] = await Promise.all([this.counts(videoId, headers), this.report(videoId, headers)]);
-    return { metrics: { ...report.metrics, ...counts }, note: report.note };
+    const [counts, rest] = await Promise.all([this.counts(accessToken, videoId), this.analytics(accessToken, videoId)]);
+    return { ...rest, metrics: { ...rest.metrics, ...counts } };
   }
 
-  private async counts(id: string, headers: HeadersInit): Promise<Metrics> {
+  private async counts(accessToken: string, id: string): Promise<Metrics> {
     const params = new URLSearchParams({ part: "statistics", id });
     const { items } = await answerOf<{ items?: { statistics: Statistics }[] }>(
-      await fetch(`https://www.googleapis.com/youtube/v3/videos?${params}`, { headers }),
+      await fetch(`https://www.googleapis.com/youtube/v3/videos?${params}`, { headers: { Authorization: `Bearer ${accessToken}` } }),
       "YouTube",
       "the metrics",
     );
@@ -47,28 +31,17 @@ export class YoutubeMetrics implements MetricsSource {
     return Object.fromEntries(counts.flatMap(([name, count]) => (count === undefined ? [] : [[name, Number(count)]])));
   }
 
-  private async report(id: string, headers: HeadersInit): Promise<{ metrics: Metrics; note: string | null }> {
-    const params = new URLSearchParams({
-      ids: "channel==MINE",
-      startDate: BEGINNING,
-      endDate: new Date().toISOString().slice(0, 10),
-      metrics: Object.keys(analytics).join(","),
-      filters: `video==${id}`,
-    });
+  private async analytics(accessToken: string, videoId: string): Promise<Reading> {
     try {
-      const { columnHeaders, rows } = await answerOf<Report>(
-        await fetch(`https://youtubeanalytics.googleapis.com/v2/reports?${params}`, { headers }),
-        "YouTube",
-        "its other metrics",
-      );
-      // No row until YouTube has worked through the video's first days.
-      if (!rows?.[0]) return { metrics: {}, note: "YouTube gives watch time and the rest 2 to 3 days after a video goes out." };
-      const metrics: Metrics = Object.fromEntries(columnHeaders.map(({ name }, i) => [analytics[name], rows[0]![i]]));
-      if (metrics.watchTime !== undefined) metrics.watchTime *= 60;
-      return { metrics, note: null };
+      const [totals] = await youtubeReport(accessToken, videoId, { metrics: ["views", ...Object.keys(analyticsNames)] });
+      // Until YouTube has worked through a video's first days, it answers with zeros, which are not its numbers.
+      if (!totals?.views) {
+        return { metrics: {}, details: null, note: "YouTube gives watch time, audience and the rest 2 to 3 days after a video goes out." };
+      }
+      return { metrics: metricsOf(totals), details: await youtubeDetails(accessToken, videoId), note: null };
     } catch (failure) {
       if (!(failure instanceof PublishError) || failure.kind !== "failed") throw failure;
-      return { metrics: {}, note: `${failure.message} Link the channel again on the Channels page to allow them.` };
+      return { metrics: {}, details: null, note: `${failure.message} Link the channel again on the Channels page to allow them, without unlinking it.` };
     }
   }
 }

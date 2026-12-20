@@ -1,4 +1,4 @@
-import { type MetricId, metrics, type Post } from "@cadence/shared";
+import { type MetricId, type Metrics, metrics, type Post } from "@cadence/shared";
 
 const count = new Intl.NumberFormat();
 const short = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
@@ -27,6 +27,25 @@ export function viewsOf({ targets }: Pick<Post, "targets">) {
   return `${short.format(views)} ${views === 1 ? "view" : "views"}`;
 }
 
+const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 0 });
+
+/** A share from 0 to 1, such as "45%". */
+export const formatShare = (share: number) => percent.format(share);
+
+/** A metric day by day, for a chart. Days it was not given on are left out. */
+export const pointsOf = (days: { day: string; metrics: Metrics }[], id: MetricId) =>
+  days.flatMap(({ day, metrics }) => {
+    const value = metrics[id];
+    return value === undefined ? [] : [{ at: Date.parse(day), label: formatDay(day), value }];
+  });
+
 /** A day in UTC, as metrics are kept, such as "20 Dec". */
 export const formatDay = (day: string) =>
   new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(day));
+
+/** One thing's number as a bar in the brand's colour. `unit` follows the number on hover. */
+export const barOf = (id: string, name: string, value: number, unit = name) => ({
+  name,
+  total: value,
+  parts: [{ id, name: unit, value, color: "var(--color-brand)" }],
+});
