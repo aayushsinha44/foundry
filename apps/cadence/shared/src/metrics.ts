@@ -46,8 +46,10 @@ export const metrics = {
   totalComments: { label: "Comments", unit: "count", group: "withAds" },
   cardImpressions: { label: "Cards shown", unit: "count", group: "cards" },
   cardClicks: { label: "Card clicks", unit: "count", group: "cards" },
+  cardClickRate: { label: "Clicked when shown", unit: "percent", group: "cards" },
   cardTeaserImpressions: { label: "Teasers shown", unit: "count", group: "cards" },
   cardTeaserClicks: { label: "Teaser clicks", unit: "count", group: "cards" },
+  cardTeaserClickRate: { label: "Teasers clicked when shown", unit: "percent", group: "cards" },
 } as const satisfies Record<string, { label: string; unit: Unit; group: MetricGroup }>;
 
 export type MetricId = keyof typeof metrics;

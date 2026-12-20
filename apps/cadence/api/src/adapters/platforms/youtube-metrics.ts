@@ -38,10 +38,18 @@ export class YoutubeMetrics implements MetricsSource {
       if (!totals?.views) {
         return { metrics: {}, details: null, note: "YouTube gives watch time, audience and the rest 2 to 3 days after a video goes out." };
       }
-      return { metrics: metricsOf(totals), details: await youtubeDetails(accessToken, videoId), note: null };
+      return { metrics: withRates(metricsOf(totals)), details: await youtubeDetails(accessToken, videoId), note: null };
     } catch (failure) {
       if (!(failure instanceof PublishError) || failure.kind !== "failed") throw failure;
       return { metrics: {}, details: null, note: `${failure.message} Link the channel again on the Channels page to allow them, without unlinking it.` };
     }
   }
+}
+
+/** How often cards were clicked when shown, in percent. Worked out here, as YouTube does not say if its own is a share or a percentage. */
+function withRates(metrics: Metrics): Metrics {
+  const rate = (clicks = 0, shown = 0) => (shown > 0 ? (clicks / shown) * 100 : undefined);
+  const cardClickRate = rate(metrics.cardClicks, metrics.cardImpressions);
+  const cardTeaserClickRate = rate(metrics.cardTeaserClicks, metrics.cardTeaserImpressions);
+  return { ...metrics, ...(cardClickRate !== undefined && { cardClickRate }), ...(cardTeaserClickRate !== undefined && { cardTeaserClickRate }) };
 }
