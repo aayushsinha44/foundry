@@ -18,5 +18,6 @@ export default [
     route("agents", "routes/app/agents.tsx"),
     route("posts/new", "routes/app/new-post.tsx"),
     route("posts/:postId", "routes/app/edit-post.tsx"),
+    route("posts/:postId/metrics", "routes/app/post-metrics.tsx"),
   ]),
 ] satisfies RouteConfig;

@@ -39,7 +39,8 @@ export default function Privacy() {
           </li>
           <li>
             <strong>How each post does:</strong> its totals on YouTube and Instagram, such as views, watch
-            time, likes and comments, read when you ask. Never who watched, or what they wrote.
+            time, likes and comments, and how they split by group, such as country, age group, device or search
+            words, read when you ask. Never who watched, or what they wrote.
           </li>
           <li>
             <strong>Agents you allow:</strong> the name an AI agent gave itself, where it receives its

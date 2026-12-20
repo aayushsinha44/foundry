@@ -168,6 +168,31 @@ export function PostSkeleton() {
   );
 }
 
+/** A post's Metrics tab: its tabs, then the numbers and a chart. */
+export function MetricsSkeleton() {
+  return (
+    <div className="mx-auto max-w-2xl">
+      <Loading>
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-10 w-48" />
+        {[1, 2].map((card) => (
+          <Card key={card}>
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {[1, 2, 3, 4].map((tile) => (
+                  <Skeleton key={tile} className="h-12 w-full" />
+                ))}
+              </div>
+              <Skeleton className="h-24 w-full" />
+            </div>
+          </Card>
+        ))}
+      </Loading>
+    </div>
+  );
+}
+
 /** The landing page: its title, words and button, beside an example. */
 export function LandingSkeleton() {
   return (
@@ -202,9 +227,10 @@ export function AuthSkeleton() {
 
 /** Which page an address is, for its loading outline. Pages inside another, such as a calendar day, are that page. */
 export function pageOf(path: string) {
-  const first = path.split("/")[1] ?? "";
+  const [, first = "", , inside] = path.split("/");
   if (first === "") return "landing";
   if (first === "sign-in" || first === "sign-up") return "auth";
+  if (first === "posts" && inside === "metrics") return "metrics";
   if (first === "home" || first === "calendar" || first === "board" || first === "channels" || first === "posts" || first === "agents") return first;
   return "other";
 }
@@ -217,5 +243,6 @@ export function SkeletonFor({ path }: { path: string }) {
   if (page === "channels") return <ChannelsSkeleton />;
   if (page === "agents") return <AgentsSkeleton />;
   if (page === "posts") return <PostSkeleton />;
+  if (page === "metrics") return <MetricsSkeleton />;
   return <PostsSkeleton />;
 }

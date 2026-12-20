@@ -1,4 +1,4 @@
-import type { Metrics } from "@cadence/shared";
+import type { Details, Metrics } from "@cadence/shared";
 import { timestamp } from "@foundry/auth";
 import { primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
@@ -11,6 +11,8 @@ export const postMetrics = sqliteTable(
     /** The day in UTC, such as 2026-12-20. */
     day: text().notNull(),
     metrics: text({ mode: "json" }).$type<Metrics>().notNull(),
+    /** Who watched, how they found it and where they stopped, on the platforms that say. */
+    details: text({ mode: "json" }).$type<Details>(),
     /** Why some are missing, in words the user can act on. */
     note: text(),
     readAt: timestamp().notNull(),

@@ -1,4 +1,5 @@
 export * from "./channel";
+export * from "./details";
 export * from "./media";
 export * from "./metrics";
 export * from "./platforms";

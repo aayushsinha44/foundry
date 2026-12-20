@@ -1,0 +1,1 @@
+ALTER TABLE `post_metrics` ADD `details` text;

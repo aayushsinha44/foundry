@@ -41,13 +41,42 @@ async function published() {
 const statistics = (viewCount: string) => ({ items: [{ statistics: { viewCount, likeCount: "9", commentCount: "2" } }] });
 const insight = (name: string, value: number) => ({ name, values: [{ value }] });
 
+/** YouTube Analytics' answers, by dimension, or the totals under "". */
+const reports: Record<string, { metrics: string[]; rows: (string | number)[][] }> = {
+  "": { metrics: ["views", "estimatedMinutesWatched", "averageViewPercentage", "shares"], rows: [[90, 30, 71.5, 4]] },
+  day: { metrics: ["views", "estimatedMinutesWatched"], rows: [["2026-12-01", 40, 10], ["2026-12-02", 50, 20]] },
+  elapsedVideoTimeRatio: { metrics: ["audienceWatchRatio", "relativeRetentionPerformance"], rows: [[0.02, 0.8, 0.6], [0.01, 1.2, 0.7]] },
+  country: { metrics: ["views", "estimatedMinutesWatched"], rows: [["NP", 5, 1], ["IN", 85, 29], ["US", 0, 0]] },
+  ageGroup: { metrics: ["viewerPercentage"], rows: [["age18-24", 62.5]] },
+};
+
+function reportOf(url: string) {
+  const { searchParams } = new URL(url);
+  const dimension = searchParams.get("dimensions") ?? "";
+  const { metrics, rows } = reports[dimension] ?? { metrics: [], rows: [] };
+  return Response.json({ columnHeaders: [...(dimension ? [dimension] : []), ...metrics].map((name) => ({ name })), rows });
+}
+
+const insights: Record<string, number> = {
+  views: 300, saved: 5, ig_reels_avg_watch_time: 8200, reposts: 1, viewers: 250, total_views: 310, facebook_views: 12,
+};
+
+/** Meta's answer to the metrics asked for. */
+const insightsFor = (url: string) =>
+  Response.json({ data: new URL(url).searchParams.get("metric")!.split(",").flatMap((name) => (name in insights ? [insight(name, insights[name]!)] : [])) });
+
+const refusedFor = (metric: string) => (url: string) =>
+  new URL(url).searchParams.get("metric")!.split(",").includes(metric)
+    ? Response.json({ error: { message: "Not available", code: 100 } }, { status: 400 })
+    : insightsFor(url);
+
 /** Both platforms, giving everything. */
 function platformsAnswer(views = "120") {
   const asked: string[] = [];
   fakePlatform({
     [VIDEOS]: statistics(views),
-    [REPORTS]: (url) => (asked.push(url), Response.json({ columnHeaders: [{ name: "estimatedMinutesWatched" }, { name: "averageViewPercentage" }, { name: "shares" }], rows: [[30, 71.5, 4]] })),
-    [INSIGHTS]: (url) => (asked.push(url), Response.json({ data: [insight("views", 300), insight("saved", 5), insight("ig_reels_avg_watch_time", 8200), { name: "reposts", total_value: { value: 1 } }] })),
+    [REPORTS]: (url) => (asked.push(url), reportOf(url)),
+    [INSIGHTS]: (url) => (asked.push(url), insightsFor(url)),
   });
   return asked;
 }
@@ -57,7 +86,7 @@ const refresh = (id: string) => as(`/api/posts/${id}/metrics`, { method: "POST" 
 
 test("refreshing reads every channel's metrics, and a second time that day replaces them", async () => {
   const id = await published();
-  expect(await metricsOf(id)).toMatchObject([{ platform: "youtube", days: [] }, { platform: "instagram", days: [] }]);
+  expect(await metricsOf(id)).toMatchObject([{ platform: "youtube", days: [], details: null }, { platform: "instagram", days: [], details: null }]);
 
   const asked = platformsAnswer();
   expect((await refresh(id)).status).toBe(204);
@@ -70,7 +99,7 @@ test("refreshing reads every channel's metrics, and a second time that day repla
   expect(youtube!.days).toEqual([
     { day: new Date().toISOString().slice(0, 10), readAt: expect.any(String), note: null, metrics: { views: 150, likes: 9, comments: 2, watchTime: 1800, averageWatched: 71.5, shares: 4 } },
   ]);
-  expect(instagram!.days).toMatchObject([{ metrics: { views: 300, saves: 5, averageWatchTime: 8.2, reposts: 1 }, note: null }]);
+  expect(instagram!.days).toMatchObject([{ metrics: { views: 300, saves: 5, averageWatchTime: 8.2, reposts: 1, viewers: 250, totalViews: 310, facebookViews: 12 }, note: null }]);
 });
 
 test("each day is kept, and posts show the latest views", async () => {
@@ -97,16 +126,55 @@ test("without the analytics permission, YouTube's views are kept, with what to d
   expect(await (await as("/api/channels")).json()).toMatchObject([{ status: "linked" }, { status: "linked" }]);
 });
 
-test("a Reel without some metrics gives the basic ones", async () => {
+test("YouTube says who watched, how, and where they stopped, and one report it refuses does not lose the others", async () => {
   const id = await published();
   platformsAnswer();
   fakePlatform({
-    [INSIGHTS]: (url) =>
-      url.includes("reposts") ? Response.json({ error: { message: "Unsupported metric", code: 100 } }, { status: 400 }) : Response.json({ data: [insight("views", 7)] }),
+    [REPORTS]: (url) => (url.includes("ageGroup") ? Response.json({ error: { message: "The query is not supported", code: 400 } }, { status: 400 }) : reportOf(url)),
   });
 
+  expect((await refresh(id)).status).toBe(204);
+  const [youtube, instagram] = await metricsOf(id);
+  expect(youtube!.details).toEqual({
+    daily: [{ day: "2026-12-01", metrics: { views: 40, watchTime: 600 } }, { day: "2026-12-02", metrics: { views: 50, watchTime: 1200 } }],
+    retention: [{ at: 0.01, watched: 1.2, compared: 0.7 }, { at: 0.02, watched: 0.8, compared: 0.6 }],
+    breakdowns: { countries: [{ key: "IN", value: 85, watchTime: 1740 }, { key: "NP", value: 5, watchTime: 60 }] },
+  });
+  expect(instagram!.details).toBeNull();
+});
+
+test("YouTube's zeros before it has worked through a new video are left out, and no breakdowns are asked for", async () => {
+  const id = await published();
+  const asked: string[] = [];
+  platformsAnswer();
+  fakePlatform({ [REPORTS]: (url) => (asked.push(url), Response.json({ columnHeaders: [{ name: "views" }, { name: "shares" }], rows: [[0, 0]] })) });
+
   await refresh(id);
-  expect((await metricsOf(id))[1]!.days).toMatchObject([{ metrics: { views: 7 }, note: expect.any(String) }]);
+  expect((await metricsOf(id))[0]!.days).toMatchObject([{ metrics: { views: 120, likes: 9, comments: 2 }, note: expect.stringContaining("2 to 3 days") }]);
+  expect((await metricsOf(id))[0]!.days[0]!.metrics).not.toHaveProperty("shares");
+  expect(asked).toHaveLength(1);
+});
+
+test("a Reel that is not on Facebook gives everything else, without a note", async () => {
+  const id = await published();
+  platformsAnswer();
+  fakePlatform({ [INSIGHTS]: refusedFor("facebook_views") });
+
+  await refresh(id);
+  const [day] = (await metricsOf(id))[1]!.days;
+  expect(day).toMatchObject({ metrics: { views: 300, viewers: 250, totalViews: 310 }, note: null });
+  expect(day!.metrics).not.toHaveProperty("facebookViews");
+});
+
+test("newer Instagram metrics that are refused are named, and the rest are kept", async () => {
+  const id = await published();
+  platformsAnswer();
+  fakePlatform({ [INSIGHTS]: refusedFor("reposts") });
+
+  await refresh(id);
+  expect((await metricsOf(id))[1]!.days).toMatchObject([
+    { metrics: { views: 300, facebookViews: 12 }, note: "Instagram did not give this Reel's viewers, skipped in 3 seconds, reposts." },
+  ]);
 });
 
 test("one platform refusing does not lose the other's, and says why", async () => {
