@@ -8,7 +8,7 @@ import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
 import { useUser } from "../../lib/user";
-import { apiOf, useSpacePath } from "../../lib/space";
+import { apiOf, useCan, useSpacePath } from "../../lib/space";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => titleOf("Your posts");
@@ -38,7 +38,7 @@ export default function Home({ loaderData: { posts, next, channels }, actionData
   const filtered = params.has("stages");
   const loading = useNavigation().state === "loading";
   const [firstName] = user.name.split(" ");
-  const newPost = (
+  const newPost = useCan()("editor") && (
     <Link to={{ pathname: path("/home/new"), search: params.toString() }} preventScrollReset className={buttonClass()}>
       <Plus className="size-4" />
       New post

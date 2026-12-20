@@ -5,7 +5,7 @@ import { Link, useRouteLoaderData } from "react-router";
 import { PostTile } from "../../components/posts/post-tile";
 import { dayKey } from "../../lib/calendar";
 import { postsByDay } from "../../lib/posts-by-day";
-import { pathIn } from "../../lib/space";
+import { pathIn, useCan } from "../../lib/space";
 import type { Route } from "./+types/calendar-day";
 
 /** One day's posts, over the calendar, with a way to make a post for it. Its data is the calendar's. */
@@ -14,7 +14,7 @@ export default function CalendarDay({ params: { spaceId, day } }: Route.Componen
   const shown = postsByDay(posts).get(day) ?? [];
   const date = new Date(`${day}T12:00`);
   const title = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(date);
-  const canSchedule = day >= dayKey(new Date());
+  const canSchedule = useCan()("publisher") && day >= dayKey(new Date());
 
   return (
     <ModalPage

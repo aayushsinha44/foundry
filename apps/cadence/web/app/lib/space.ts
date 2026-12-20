@@ -1,4 +1,4 @@
-import { mediaUrl, type Space } from "@cadence/shared";
+import { allows, mediaUrl, type Role, type Space } from "@cadence/shared";
 import { createContext } from "react";
 import { useLocation, useParams, useRouteLoaderData } from "react-router";
 import type { User } from "./auth";
@@ -27,10 +27,16 @@ export const lastSpace = (spaces: Space[]) => spaces.find(({ id }) => id === loc
 export type AppData = { user: User; spaces: Space[] };
 export const useAppData = () => useRouteLoaderData("app") as AppData;
 
-/** The space in the address. Undefined outside one, or if the person is not in it. */
+/** The space in the address. Undefined outside one, on the landing page, or if the person is not in it. */
 export function useSpace() {
   const id = useLocation().pathname.match(/^\/s\/([^/]+)/)?.[1];
-  return useAppData().spaces.find((space) => space.id === id);
+  return useAppData()?.spaces.find((space) => space.id === id);
+}
+
+/** Whether the person can do here what a role can. The landing page's examples show everything. */
+export function useCan() {
+  const role = useSpace()?.role ?? "owner";
+  return (least: Role) => allows(role, least);
 }
 
 /** Where a file of the space shown is. The landing page's examples have their own. */

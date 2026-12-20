@@ -1,4 +1,4 @@
-import { type Channel, isLocked, type PostWithVideo } from "@cadence/shared";
+import { type Channel, isLocked, mayWrite, type PostWithVideo } from "@cadence/shared";
 import { redirectWithFlash } from "@foundry/ui";
 import { PostDetails } from "../../components/posts/post-details";
 import { PostForm } from "../../components/posts/post-form";
@@ -8,7 +8,7 @@ import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { movePost } from "../../lib/move-post";
 import { readPost } from "../../lib/post-form";
-import { apiOf, pathIn } from "../../lib/space";
+import { apiOf, pathIn, useSpace } from "../../lib/space";
 import type { Route } from "./+types/edit-post";
 
 export const meta: Route.MetaFunction = ({ loaderData }) => titleOf(loaderData?.post.title ?? "Post");
@@ -48,11 +48,13 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
 }
 
 export default function EditPost({ loaderData: { post, channels }, actionData }: Route.ComponentProps) {
+  const readOnly = !mayWrite(useSpace()!.role, post) || isLocked(post);
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PostHeader post={post} />
       {post.targets.some(({ status }) => status !== "draft") && <PostOutcome post={post} channels={channels} />}
-      {isLocked(post) ? (
+      {readOnly ? (
         <PostDetails post={post} />
       ) : (
         <PostForm key={post.id} post={post} channels={channels} error={actionData?.error} />

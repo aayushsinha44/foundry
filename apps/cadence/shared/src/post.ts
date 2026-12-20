@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Media } from "./media";
 import { type IdleState, whenSchema } from "./schedule";
+import { allows, type Role } from "./space";
 import { stages } from "./stage";
 import { captionProblem, defaultCaption, youtubeCategories, youtubePrivacy, youtubeTagsLength } from "./platforms";
 
@@ -101,6 +102,9 @@ export type Post = Omit<PostInput, "when" | "targets"> & {
 /** A post that has started going out on a channel can no longer change. */
 export const isLocked = (post: Pick<Post, "targets">) =>
   post.targets.some(({ status }) => status === "posting" || status === "processing" || status === "published");
+
+/** Whether a role can change or delete a post: one that has a time, or went out, takes a publisher. */
+export const mayWrite = (role: Role, post?: Pick<Post, "publishAt">) => allows(role, post?.publishAt ? "publisher" : "editor");
 
 /** Posts on a page of the home grid. */
 export const POSTS_PER_PAGE = 30;

@@ -2,18 +2,20 @@ import { type Channel, type Post, platforms } from "@cadence/shared";
 import { Card, SubmitButton } from "@foundry/ui";
 import { ExternalLink, RotateCw } from "lucide-react";
 import { Form } from "react-router";
+import { useCan } from "../../lib/space";
 import { ChannelLabel } from "../channels/channel-label";
 import { TargetSettings } from "./target-settings";
 import { GoesOut, TargetStatus } from "./target-status";
 
 /** Where a post is on each channel: its live link once published, or why it failed. */
 export function PostOutcome({ post, channels }: { post: Post; channels: Channel[] }) {
+  const canPublish = useCan()("publisher");
   return (
     <Card flush>
       <div className="border-b border-line px-5 py-3">
         <div className="flex items-center justify-between gap-3">
           <p className="font-semibold">Where it goes</p>
-          {post.targets.some(({ status }) => status === "failed") && (
+          {canPublish && post.targets.some(({ status }) => status === "failed") && (
             <Form method="patch">
               <SubmitButton size="small" variant="secondary" icon={<RotateCw className="size-4" />}>
                 Try again

@@ -1,4 +1,4 @@
-import type { Role } from "@cadence/shared";
+import { allows, type Role, roleLabels } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { createMiddleware } from "hono/factory";
 import type { SpaceEnv } from "./app-env";
@@ -11,9 +11,15 @@ export const requireSpace = createMiddleware<SpaceEnv>(async (c, next) => {
   await next();
 });
 
-/** For what only its owner may do. */
-export const requireRole = (role: Role) =>
+/** Stops someone whose role in the space is below `least`. */
+export function checkRole(role: Role, least: Role) {
+  if (allows(role, least)) return;
+  const label = roleLabels[least].label.toLowerCase();
+  throw new AppError("forbidden", `Only ${least === "owner" ? "an owner" : `${/^[aeiou]/.test(label) ? "an" : "a"} ${label} or above`} can do that in this space.`);
+}
+
+export const requireRole = (least: Role) =>
   createMiddleware<SpaceEnv>(async (c, next) => {
-    if (c.var.space.role !== role) throw new AppError("forbidden", `Only an ${role} of this space can do that.`);
+    checkRole(c.var.space.role, least);
     await next();
   });

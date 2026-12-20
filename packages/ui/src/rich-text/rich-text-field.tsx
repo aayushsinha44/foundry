@@ -17,10 +17,10 @@ const look = [
   "[&_p.is-editor-empty]:before:pointer-events-none [&_p.is-editor-empty]:before:float-left [&_p.is-editor-empty]:before:h-0 [&_p.is-editor-empty]:before:text-muted [&_p.is-editor-empty]:before:content-[attr(data-placeholder)]",
 ].join(" ");
 
-type Props = { label: string; placeholder: string; defaultValue: string; onChange: (markdown: string) => void };
+type Props = { label: string; placeholder: string; defaultValue: string; onChange: (markdown: string) => void; readOnly?: boolean };
 
 /** Text with headings, lists, checklists and links, read and given as Markdown. Markdown typed into it turns into what it means. */
-export function RichTextField({ label, placeholder, defaultValue, onChange }: Props) {
+export function RichTextField({ label, placeholder, defaultValue, onChange, readOnly = false }: Props) {
   const editor = useEditor({
     extensions: [
       // Markdown has no underline.
@@ -32,13 +32,14 @@ export function RichTextField({ label, placeholder, defaultValue, onChange }: Pr
     ],
     content: defaultValue,
     contentType: "markdown",
+    editable: !readOnly,
     editorProps: { attributes: { "aria-label": label, "aria-multiline": "true", role: "textbox", class: look } },
     onUpdate: ({ editor }) => onChange(editor.getMarkdown()),
   });
 
   return (
     <div className="rounded-xl border border-line bg-surface shadow-xs focus-within:border-line-strong">
-      {editor && <Toolbar editor={editor} />}
+      {editor && !readOnly && <Toolbar editor={editor} />}
       <EditorContent editor={editor} />
     </div>
   );

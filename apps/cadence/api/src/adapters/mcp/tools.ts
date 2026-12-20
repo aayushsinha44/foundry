@@ -1,9 +1,10 @@
-import { finishUploadSchema, notesSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
+import { finishUploadSchema, notesSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, type Role, type Space, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { answer, type McpUser } from "@foundry/mcp";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { type Container, createContainer } from "../../container";
+import { checkRole } from "../http/require-space";
 
 /** When a post goes out now, kept as it is: without a time it stays the draft or ready post it is, a future time stays, and one due goes now. */
 function whenOf({ publishAt, state }: PostWithVideo): When {
@@ -77,11 +78,11 @@ const details = {
 const read = { readOnlyHint: true };
 
 /** Saves a post and answers with it as it now is, so the agent sees its time and channels' status. */
-async function save({ savePost, getPost }: Container, spaceId: string, id: string | undefined, input: z.input<typeof postSchema>) {
+async function save({ savePost, getPost }: Container, space: Space, id: string | undefined, input: z.input<typeof postSchema>) {
   const post = postSchema.safeParse(input);
   if (!post.success) throw new AppError("invalid", post.error.issues[0]!.message);
-  const saved = await savePost.execute(spaceId, id, post.data);
-  return getPost.execute(spaceId, saved.id);
+  const saved = await savePost.execute(space, id, post.data);
+  return getPost.execute(space.id, saved.id);
 }
 
 /**
@@ -93,25 +94,26 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
   let made: Promise<Container> | undefined;
   const app = () => (made ??= createContainer(env, env.APP_URL));
 
-  /** Answers with what `work` does in the space, if the person is in it. */
-  const within = (space: string | undefined, work: (container: Container, spaceId: string) => Promise<unknown>) =>
+  /** Answers with what `work` does in the space, if the person is in it with the role it takes, or above. */
+  const within = (space: string | undefined, least: Role, work: (container: Container, spaceId: string, found: Space) => Promise<unknown>) =>
     answer(async () => {
       const container = await app();
       const found = space ? await container.spaces.findFor(userId, space) : (await container.listSpaces.execute(userId))[0];
       if (!found) throw new AppError("not_found", "This space does not exist.");
-      return work(container, found.id);
+      checkRole(found.role, least);
+      return work(container, found.id, found);
     });
 
   server.registerTool(
     "list_spaces",
-    { description: "The spaces the person is in, and their role in each. Channels and posts belong to a space, and the other tools take its id as `space`.", annotations: read },
+    { description: "The spaces the person is in, and their role in each: a viewer only looks, an editor writes drafts and ready posts, a publisher also schedules and posts, and an owner also manages the space. Channels and posts belong to a space, and the other tools take its id as `space`.", annotations: read },
     () => answer(async () => (await app()).listSpaces.execute(userId)),
   );
 
   server.registerTool(
     "list_channels",
     { description: "The YouTube channels and Instagram accounts posts can go to, and whether each still works.", inputSchema: z.object(inSpace), annotations: read },
-    ({ space }) => within(space, ({ channels }, spaceId) => channels.list(spaceId)),
+    ({ space }) => within(space, "viewer", ({ channels }, spaceId) => channels.list(spaceId)),
   );
 
   server.registerTool(
@@ -122,19 +124,19 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: postQuerySchema.extend(inSpace),
       annotations: read,
     },
-    ({ space, ...query }) => within(space, ({ listPosts }, spaceId) => listPosts.execute(spaceId, query)),
+    ({ space, ...query }) => within(space, "viewer", ({ listPosts }, spaceId) => listPosts.execute(spaceId, query)),
   );
 
   server.registerTool(
     "get_post",
     { description: "One post, with what it says, its channels' status, live links and latest views, and its video.", inputSchema: id, annotations: read },
-    ({ space, id }) => within(space, ({ getPost }, spaceId) => getPost.execute(spaceId, id)),
+    ({ space, id }) => within(space, "viewer", ({ getPost }, spaceId) => getPost.execute(spaceId, id)),
   );
 
   server.registerTool(
     "get_notes",
-    { description: "A post's notes, in Markdown: the idea, a script, a checklist. Only the person sees them, and they are never posted.", inputSchema: id, annotations: read },
-    ({ space, id }) => within(space, ({ postNotes }, spaceId) => postNotes.get(spaceId, id)),
+    { description: "A post's notes, in Markdown: the idea, a script, a checklist. Only people in the space see them, and they are never posted.", inputSchema: id, annotations: read },
+    ({ space, id }) => within(space, "viewer", ({ postNotes }, spaceId) => postNotes.get(spaceId, id)),
   );
 
   server.registerTool(
@@ -146,7 +148,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       annotations: { idempotentHint: true },
     },
     ({ space, id, notes }) =>
-      within(space, async ({ postNotes }, spaceId) => {
+      within(space, "editor", async ({ postNotes }, spaceId) => {
         await postNotes.save(spaceId, id, { notes });
         return postNotes.get(spaceId, id);
       }),
@@ -160,7 +162,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: id,
       annotations: read,
     },
-    ({ space, id }) => within(space, ({ getMetrics }, spaceId) => getMetrics.execute(spaceId, id)),
+    ({ space, id }) => within(space, "viewer", ({ getMetrics }, spaceId) => getMetrics.execute(spaceId, id)),
   );
 
   server.registerTool(
@@ -171,7 +173,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       annotations: { idempotentHint: true },
     },
     ({ space, id }) =>
-      within(space, async (container, spaceId) => {
+      within(space, "editor", async (container, spaceId) => {
         await container.refreshMetrics.execute(spaceId, id);
         return container.getMetrics.execute(spaceId, id);
       }),
@@ -190,7 +192,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       }),
     },
     ({ space, ...input }) =>
-      within(space, async (container, spaceId) => {
+      within(space, "editor", async (container, spaceId) => {
         const upload = newUploadSchema.safeParse(input);
         if (!upload.success) throw new AppError("invalid", upload.error.issues[0]!.message);
 
@@ -218,7 +220,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       }),
     },
     ({ space, id, parts, video }) =>
-      within(space, async (container, spaceId) => {
+      within(space, "editor", async (container, spaceId) => {
         await container.finishUpload.execute(spaceId, id, {
           parts,
           video: video && { durationMs: Math.round(video.durationSeconds * 1000), width: video.width, height: video.height },
@@ -241,9 +243,9 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       }),
     },
     ({ space, videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...post }) =>
-      within(space, async (container, spaceId) => {
+      within(space, "editor", async (container, spaceId, found) => {
         const given = await filesOf(container, spaceId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
-        return save(container, spaceId, undefined, { ...post, ...given });
+        return save(container, found, undefined, { ...post, ...given });
       }),
   );
 
@@ -255,10 +257,10 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       annotations: { idempotentHint: true },
     },
     ({ space, id, videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...changes }) =>
-      within(space, async (container, spaceId) => {
+      within(space, "editor", async (container, spaceId, found) => {
         const before = inputOf(await container.getPost.execute(spaceId, id));
         const given = await filesOf(container, spaceId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
-        return save(container, spaceId, id, { ...before, ...changes, ...given });
+        return save(container, found, id, { ...before, ...changes, ...given });
       }),
   );
 
@@ -270,8 +272,8 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       annotations: { idempotentHint: true },
     },
     ({ space, id, when }) =>
-      within(space, async (container, spaceId) => {
-        return save(container, spaceId, id, { ...inputOf(await container.getPost.execute(spaceId, id)), when });
+      within(space, "editor", async (container, spaceId, found) => {
+        return save(container, found, id, { ...inputOf(await container.getPost.execute(spaceId, id)), when });
       }),
   );
 
@@ -279,7 +281,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "retry_post",
     { description: "Sends a post again, now, to the channels it failed on. The others stay as they are.", inputSchema: id },
     ({ space, id }) =>
-      within(space, async (container, spaceId) => {
+      within(space, "publisher", async (container, spaceId) => {
         await container.retryPost.execute(spaceId, id);
         return container.getPost.execute(spaceId, id);
       }),
@@ -292,6 +294,6 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
       inputSchema: id,
       annotations: { destructiveHint: true },
     },
-    ({ space, id }) => within(space, ({ deletePost }, spaceId) => deletePost.execute(spaceId, id)),
+    ({ space, id }) => within(space, "editor", ({ deletePost }, _, found) => deletePost.execute(found, id)),
   );
 }

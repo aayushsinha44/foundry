@@ -1,5 +1,6 @@
 import { type Post, SCHEDULE_STEP_MINUTES } from "@cadence/shared";
 import { nextSlot, OFFERED_STEP_MINUTES } from "../../lib/when";
+import { useCan } from "../../lib/space";
 import { ScheduleTime } from "./schedule-time";
 
 const choices = [
@@ -10,6 +11,9 @@ const choices = [
 ] as const;
 
 export type Choice = (typeof choices)[number]["value"];
+
+/** What an editor can choose: giving a post a time takes a publisher. */
+const isUnscheduled = (choice: Choice) => choice === "draft" || choice === "ready";
 
 /** What a post's own time says to pick: a future time is still scheduled, a past or failed one posts now. */
 export function choiceOf(post?: Pick<Post, "publishAt" | "state" | "targets">): Choice {
@@ -23,13 +27,14 @@ type Props = { post?: Pick<Post, "publishAt" | "targets">; at?: Date; choice: Ch
 
 /** When the post goes out. A scheduled time is in the person's timezone, in 5-minute steps. */
 export function WhenField({ post, at, choice, onChoose: setChoice }: Props) {
+  const canPublish = useCan()("publisher");
   const scheduled = post?.publishAt && new Date(post.publishAt) > new Date() ? new Date(post.publishAt) : (at ?? nextSlot());
 
   return (
     <fieldset className="space-y-3">
       <legend className="sr-only">When it goes out</legend>
       <div className="flex flex-wrap gap-2">
-        {choices.map(({ value, label }) => (
+        {choices.filter(({ value }) => canPublish || isUnscheduled(value)).map(({ value, label }) => (
           <label key={value} className="cursor-pointer">
             <input
               type="radio"
@@ -50,7 +55,7 @@ export function WhenField({ post, at, choice, onChoose: setChoice }: Props) {
       )}
       <p className="text-xs text-pretty text-muted">
         {choice === "draft" && "An idea to finish later. Only its title is needed."}
-        {choice === "ready" && "Complete, and not posted until you choose a time."}
+        {choice === "ready" && (canPublish ? "Complete, and not posted until you choose a time." : "Complete, for a publisher to choose its time.")}
         {choice === "now" && "Goes out within a minute."}
         {choice === "schedule" && `In your timezone. Times are offered every ${OFFERED_STEP_MINUTES} minutes, or type your own in steps of ${SCHEDULE_STEP_MINUTES}.`}
       </p>

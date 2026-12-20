@@ -1,15 +1,15 @@
 import { AuthForm, AuthPage } from "@foundry/ui";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { LegalLinks } from "../components/legal-links";
 import { APP_NAME, titleOf } from "../lib/app-name";
-import { authenticate } from "../lib/auth";
+import { authenticate, keepNext, nextPage } from "../lib/auth";
 import type { Route } from "./+types/sign-up";
 
 export const meta: Route.MetaFunction = () => titleOf("Create an account");
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const values = Object.fromEntries(await request.formData());
-  return authenticate("sign-up/email", { ...values, callbackURL: "/email-confirmed" });
+  return authenticate("sign-up/email", { ...values, callbackURL: "/email-confirmed" }, nextPage(request.url));
 }
 
 export default function SignUp({ actionData }: Route.ComponentProps) {
@@ -23,7 +23,7 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
         <span className="space-y-3">
           <span className="block">
             Already have an account?{" "}
-            <Link to="/sign-in" className="font-medium text-brand-ink hover:underline">
+            <Link to={{ pathname: "/sign-in", search: keepNext(useSearchParams()[0]) }} className="font-medium text-brand-ink hover:underline">
               Sign in
             </Link>
           </span>

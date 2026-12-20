@@ -5,7 +5,7 @@ import { Form, Link } from "react-router";
 import { hasFailed, whenOf } from "../../lib/stage";
 import { PostThumbnail } from "../posts/post-thumbnail";
 import { TargetBadge } from "../posts/target-status";
-import { useSpacePath } from "../../lib/space";
+import { useCan, useSpacePath } from "../../lib/space";
 
 /**
  * A post on the board: a small thumbnail beside its title, its time and each channel's status. Red if a channel
@@ -13,6 +13,7 @@ import { useSpacePath } from "../../lib/space";
  */
 export function BoardCard({ post, channels }: { post: Post; channels: Channel[] }) {
   const path = useSpacePath();
+  const canPublish = useCan()("publisher");
   const failed = hasFailed(post);
 
   return (
@@ -31,7 +32,7 @@ export function BoardCard({ post, channels }: { post: Post; channels: Channel[] 
           </div>
         </div>
       </Link>
-      {post.publishAt && !isLocked(post) && (
+      {canPublish && post.publishAt && !isLocked(post) && (
         <Form method="patch" className="flex justify-end border-t border-line p-1">
           <input type="hidden" name="postId" value={post.id} />
           <SubmitButton variant="quiet" size="small" icon={<CalendarX2 className="size-3.5" />}>

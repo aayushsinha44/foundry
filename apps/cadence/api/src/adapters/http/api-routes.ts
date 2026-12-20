@@ -4,6 +4,7 @@ import { csrf } from "hono/csrf";
 import { createContainer } from "../../container";
 import type { AppEnv } from "./app-env";
 import { linkRoutes } from "./link-routes";
+import { inviteRoutes } from "./people-routes";
 import { publicRoutes } from "./public-routes";
 import { requireUser } from "./require-user";
 import { spaceRoutes } from "./space-routes";
@@ -26,4 +27,5 @@ export const apiRoutes = new Hono<AppEnv>()
   .route("/oauth/authorize", consentRoutes(userIdOf))
   .route("/agents", agentRoutes(userIdOf))
   .route("/channels", linkRoutes)
+  .route("/invites", inviteRoutes)
   .route("/spaces", spaceRoutes);

@@ -1,7 +1,7 @@
 import { AuthForm, AuthPage, Emoji } from "@foundry/ui";
 import { Link, redirect, useSearchParams } from "react-router";
 import { APP_NAME, titleOf } from "../lib/app-name";
-import { authenticate, getUser, nextPage } from "../lib/auth";
+import { authenticate, getUser, keepNext, nextPage } from "../lib/auth";
 import type { Route } from "./+types/sign-in";
 
 export const meta: Route.MetaFunction = () => titleOf("Sign in");
@@ -23,6 +23,7 @@ const googleError = (code: string | null) => {
 
 export default function SignIn({ actionData }: Route.ComponentProps) {
   const [params] = useSearchParams();
+  const next = keepNext(params);
 
   return (
     <AuthPage
@@ -37,7 +38,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
       footer={
         <>
           New here?{" "}
-          <Link to="/sign-up" className="font-medium text-brand-ink hover:underline">
+          <Link to={{ pathname: "/sign-up", search: next }} className="font-medium text-brand-ink hover:underline">
             Create an account
           </Link>
         </>
