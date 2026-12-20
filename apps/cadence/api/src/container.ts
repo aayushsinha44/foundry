@@ -7,12 +7,15 @@ import { HmacUploadLinks } from "./adapters/crypto/hmac-upload-links";
 import { createDb } from "./adapters/db/db";
 import { DrizzleChannelRepository } from "./adapters/db/drizzle-channel-repository";
 import { DrizzleMediaRepository } from "./adapters/db/drizzle-media-repository";
+import { DrizzleMetricsRepository } from "./adapters/db/drizzle-metrics-repository";
 import { DrizzlePostRepository } from "./adapters/db/drizzle-post-repository";
 import { DrizzleTargetRepository } from "./adapters/db/drizzle-target-repository";
 import { channelRevokedEmail } from "./adapters/email/channel-revoked";
 import { welcomeEmail } from "./adapters/email/welcome";
+import { InstagramMetrics } from "./adapters/platforms/instagram-metrics";
 import { InstagramProvider } from "./adapters/platforms/instagram-provider";
 import { InstagramPublisher } from "./adapters/platforms/instagram-publisher";
+import { YoutubeMetrics } from "./adapters/platforms/youtube-metrics";
 import { YoutubeProvider } from "./adapters/platforms/youtube-provider";
 import { YoutubePublisher } from "./adapters/platforms/youtube-publisher";
 import { CloudflarePublishQueue } from "./adapters/queue/cloudflare-publish-queue";
@@ -27,7 +30,9 @@ import { ImportMedia } from "./application/import-media";
 import { LinkChannel } from "./application/link-channel";
 import { ListPosts } from "./application/list-posts";
 import { EnqueueDue } from "./application/enqueue-due";
+import { GetMetrics } from "./application/get-metrics";
 import { PublishTarget } from "./application/publish-target";
+import { RefreshMetrics } from "./application/refresh-metrics";
 import { RetryPost } from "./application/retry-post";
 import { SavePost } from "./application/save-post";
 import { StartUpload } from "./application/start-upload";
@@ -71,6 +76,8 @@ export async function createContainer(env: Env, origin: string) {
   const publishers = { youtube: new YoutubePublisher(store), instagram: new InstagramPublisher(mediaLinks) };
   const queue = new CloudflarePublishQueue(env.PUBLISH);
   const targets = new DrizzleTargetRepository(db);
+  const metrics = new DrizzleMetricsRepository(db);
+  const metricsSources = { youtube: new YoutubeMetrics(), instagram: new InstagramMetrics() };
 
   return {
     auth: createAuth({
@@ -93,6 +100,8 @@ export async function createContainer(env: Env, origin: string) {
     uploadLinks,
     publishTarget: new PublishTarget(targets, media, tokens, publishers, deleteMedia, queue),
     enqueueDue: new EnqueueDue(targets, queue),
+    getMetrics: new GetMetrics(posts, metrics),
+    refreshMetrics: new RefreshMetrics(metrics, tokens, metricsSources),
     checkChannels: new CheckChannels(channels, tokens),
     media,
     posts,

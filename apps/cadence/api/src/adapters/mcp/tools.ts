@@ -99,8 +99,34 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
 
   server.registerTool(
     "get_post",
-    { description: "One post, with what it says, its channels' status and live links, and its video.", inputSchema: id, annotations: read },
+    { description: "One post, with what it says, its channels' status, live links and latest views, and its video.", inputSchema: id, annotations: read },
     ({ id }) => answer(async () => (await app()).getPost.execute(userId, id)),
+  );
+
+  server.registerTool(
+    "get_metrics",
+    {
+      description:
+        "How a post does on each channel it is out on: views, watch time, likes, comments, shares and whatever else the platform gives, as totals since it went out, one entry per day, oldest first. Times are in seconds and rates in percent. A metric left out was not given by the platform, and is not 0. Only days it was refreshed are there: call refresh_metrics for today's.",
+      inputSchema: id,
+      annotations: read,
+    },
+    ({ id }) => answer(async () => (await app()).getMetrics.execute(userId, id)),
+  );
+
+  server.registerTool(
+    "refresh_metrics",
+    {
+      description: "Asks the platforms for a post's metrics now, saves them as today's, and answers as get_metrics does. Platforms themselves can be 2 to 3 days behind.",
+      inputSchema: id,
+      annotations: { idempotentHint: true },
+    },
+    ({ id }) =>
+      answer(async () => {
+        const container = await app();
+        await container.refreshMetrics.execute(userId, id);
+        return container.getMetrics.execute(userId, id);
+      }),
   );
 
   server.registerTool(

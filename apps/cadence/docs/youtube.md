@@ -12,6 +12,7 @@ This is free. Two things are worth knowing first:
 1. Open the [Google Cloud console](https://console.cloud.google.com).
 2. In the project picker, choose **New project**. Name it `cadence` and create it. Make sure it is selected.
 3. Open [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and click **Enable**.
+4. Open [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) and click **Enable**. It gives watch time, shares and subscribers.
 
 ## 2. Set up the sign-in screen
 
@@ -19,7 +20,7 @@ This is free. Two things are worth knowing first:
 2. **App information:** app name `Cadence`, and your support email.
 3. **Audience:** **External**.
 4. **Contact information:** your email. Accept the policy and click **Create**.
-5. Open [Data access](https://console.cloud.google.com/auth/scopes), click **Add or remove scopes**, and add these two:
+5. Open [Data access](https://console.cloud.google.com/auth/scopes), click **Add or remove scopes**, and add these three:
 
    ```
    https://www.googleapis.com/auth/youtube.upload
@@ -29,7 +30,11 @@ This is free. Two things are worth knowing first:
    https://www.googleapis.com/auth/youtube.readonly
    ```
 
-   The first uploads videos. The second reads the channel's name, to show which channel is connected. Click **Save**.
+   ```
+   https://www.googleapis.com/auth/yt-analytics.readonly
+   ```
+
+   The first uploads videos. The second reads the channel's name, and each video's views, likes and comments. The third reads the rest of its metrics. Click **Save**.
 
 ## 3. Create the client
 
@@ -75,8 +80,15 @@ In Cloudflare **Secrets Store**:
 | `CADENCE_YOUTUBE_CLIENT_ID` | The client ID |
 | `CADENCE_YOUTUBE_CLIENT_SECRET` | The client secret |
 
+## Metrics
+
+- **A channel linked before Cadence had metrics** must be linked again on the Channels page, with every permission ticked. Until then, its posts show only views, likes and comments.
+- YouTube Analytics is 2 to 3 days behind, so a new video starts with views, likes and comments too.
+- Thumbnail impressions and click rate are only in YouTube's bulk reports, and revenue needs the Partner Program and another permission. Cadence reads neither.
+
 ## If something goes wrong
 
+- **"YouTube refused its other metrics":** the YouTube Analytics API is not enabled (step 1), or the channel was linked without its permission (step 2, then link again).
 - **`redirect_uri_mismatch`:** the address does not match exactly. See step 3.
 - **`access_denied` or a blocked app:** the project is still in Testing and your account is not a test user. Publish it, see step 4.
 - **A post has no custom thumbnail:** the channel has not verified a phone number, see step 6.

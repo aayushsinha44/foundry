@@ -2,7 +2,7 @@
 
 **Upload a video once, pick a time, and it is posted to YouTube and Instagram for you.**
 
-Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, its terms and privacy policy, linking YouTube channels and Instagram accounts, and posts: upload a video once with a thumbnail, title, description and tags, choose which channels it goes to, each with its own settings, and post it now or at a time. It goes out through a queue within seconds of its time, shows each channel's live link, and deletes the video from storage once it is out everywhere. It is a personal project: anyone who wants privacy should run their own copy.
+Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, its terms and privacy policy, linking YouTube channels and Instagram accounts, and posts: upload a video once with a thumbnail, title, description and tags, choose which channels it goes to, each with its own settings, and post it now or at a time. It goes out through a queue within seconds of its time, shows each channel's live link and how the post does there, and deletes the video from storage once it is out everywhere. It is a personal project: anyone who wants privacy should run their own copy.
 
 ## How it works
 
@@ -24,7 +24,7 @@ Browser or agent ──▶ web Worker ──/api/*, /mcp──▶ API Worker ─
 
 ## Agents
 
-Agents can see the calendar and create, change, move and delete posts through Cadence's MCP server. The Agents page, in the menu under your picture, has the steps and the agents you connected, which you can disconnect. In short: add `https://cadence.aayushsinha.me/mcp` to an MCP client, such as Claude or Claude Code (`claude mcp add --transport http cadence https://cadence.aayushsinha.me/mcp`). The browser opens to sign in to Cadence and allow it.
+Agents can see the calendar and create, change, move and delete posts, and read how they do, through Cadence's MCP server. The Agents page, in the menu under your picture, has the steps and the agents you connected, which you can disconnect. In short: add `https://cadence.aayushsinha.me/mcp` to an MCP client, such as Claude or Claude Code (`claude mcp add --transport http cadence https://cadence.aayushsinha.me/mcp`). The browser opens to sign in to Cadence and allow it.
 
 ## Run locally
 

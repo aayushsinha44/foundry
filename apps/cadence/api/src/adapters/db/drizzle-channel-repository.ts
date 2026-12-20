@@ -3,6 +3,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { LinkedAccount, Tokens } from "../../application/ports/channel-provider";
 import type { ChannelRepository } from "../../application/ports/channel-repository";
 import type { Db } from "./db";
+import { deleteMetrics } from "./delete-metrics";
 import { channels, postTargets, users } from "./schema";
 
 /** What may leave the API: never the tokens. */
@@ -77,6 +78,7 @@ export class DrizzleChannelRepository implements ChannelRepository {
     const [found] = await this.findMany(userId, [id]);
     if (!found) return false;
     await this.db.batch([
+      deleteMetrics(this.db, eq(postTargets.channelId, id)),
       this.db.delete(postTargets).where(eq(postTargets.channelId, id)),
       this.db.delete(channels).where(eq(channels.id, id)),
     ]);

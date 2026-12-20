@@ -1,0 +1,14 @@
+import type { ChannelMetrics, PlatformId } from "@cadence/shared";
+import type { Reading } from "./metrics-source";
+
+/** A post that is out on one channel. `externalId` is the platform's id for it. */
+export type PublishedTarget = { id: string; channelId: string; platform: PlatformId; externalId: string };
+
+export interface MetricsRepository {
+  /** Where one of the user's posts is out. */
+  publishedOn(userId: string, postId: string): Promise<PublishedTarget[]>;
+  /** Saves the totals as that day's, in place of any read earlier that day. */
+  save(targetId: string, reading: Reading, readAt: Date): Promise<void>;
+  /** The post's totals on each channel it is out on, day by day, oldest first. */
+  history(userId: string, postId: string): Promise<ChannelMetrics[]>;
+}

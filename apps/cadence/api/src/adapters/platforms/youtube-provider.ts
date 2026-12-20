@@ -7,6 +7,8 @@ type Credentials = { clientId: () => Promise<string>; clientSecret: () => Promis
 
 const UPLOAD = "https://www.googleapis.com/auth/youtube.upload";
 const READ = "https://www.googleapis.com/auth/youtube.readonly";
+/** Watch time, shares and the other metrics of YouTube Analytics. */
+const ANALYTICS = "https://www.googleapis.com/auth/yt-analytics.readonly";
 
 type Token = { access_token: string; refresh_token?: string; expires_in: number; scope: string };
 type Channels = { items?: { id: string; snippet: { title: string; customUrl?: string; thumbnails?: { default?: { url: string } } } }[] };
@@ -20,7 +22,7 @@ export class YoutubeProvider implements ChannelProvider {
       client_id: await this.credentials.clientId(),
       redirect_uri: redirectUri,
       response_type: "code",
-      scope: `${UPLOAD} ${READ}`,
+      scope: `${UPLOAD} ${READ} ${ANALYTICS}`,
       access_type: "offline",
       // Asks every time, or Google gives no refresh token to an account that allowed Cadence before.
       prompt: "consent select_account",

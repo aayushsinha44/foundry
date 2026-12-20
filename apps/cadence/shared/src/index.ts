@@ -1,5 +1,6 @@
 export * from "./channel";
 export * from "./media";
+export * from "./metrics";
 export * from "./platforms";
 export * from "./post";
 export * from "./schedule";
