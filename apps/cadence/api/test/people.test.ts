@@ -1,5 +1,5 @@
 import type { People, Role, Space } from "@cadence/shared";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { connectAgent } from "./agent";
 import { createClient } from "./client";
 import { linkBoth } from "./link";
@@ -59,47 +59,78 @@ test("an invite can be emailed by someone with a confirmed address, turned off, 
   expect((await peopleOf(tara, tara.space)).invites).toEqual([]);
 });
 
-test("each role can do what it should, and no more", async () => {
-  const owner = await client.signUp("Lena");
-  const { youtube } = await linkBoth(owner);
-  const [viewer, editor, publisher] = [await joined(owner, "Vik", "viewer"), await joined(owner, "Edi", "editor"), await joined(owner, "Pia", "publisher")];
-
-  const targets = [{ channelId: youtube, platform: "youtube", settings: { privacy: "public", categoryId: "22", madeForKids: false, notifySubscribers: true, short: true } }];
-  const inAWeek = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000 + 7 * 86_400_000).toISOString();
-  const post = async (when: object) => ({ title: "Dal", madeWithAi: false, videoId: await upload(owner, "video"), targets, when });
-  const make = async (when: object) => (await (await owner("/api/posts", { body: await post(when) })).json<{ id: string }>()).id;
-  const ready = await post({ type: "ready" });
+/** A space with someone of each role, a draft and a scheduled post. Shared, as signing up is slow on CI. */
+describe("each role can do what it should, and no more:", () => {
+  type Guest = Awaited<ReturnType<typeof joined>>;
+  type Call = [method: string, path: string, body?: object];
+  let owner: As, viewer: Guest, editor: Guest, publisher: Guest;
+  let youtube: string, idea: string, scheduled: string;
   const draft = { title: "Idea", when: { type: "draft" } };
-  const scheduled = await make({ type: "schedule", at: inAWeek });
-  const idea = await make({ type: "draft" });
+  const inAWeek = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000 + 7 * 86_400_000).toISOString();
+  const later = { type: "schedule", at: inAWeek };
 
-  const status = async (as: typeof viewer, method: string, path: string, body?: object) => (await as(`/api/space${path}`, { method, body })).status;
+  /** Everything a post needs, with a video of its own. */
+  const complete = async (when: object) => ({
+    title: "Dal", madeWithAi: false, when, videoId: await upload(owner, "video"),
+    targets: [{ channelId: youtube, platform: "youtube", settings: { privacy: "public", categoryId: "22", madeForKids: false, notifySubscribers: true, short: true } }],
+  });
+  const make = async (body: object) => (await (await owner("/api/posts", { body })).json<{ id: string }>()).id;
+  const status = async (as: Guest, method: string, path: string, body?: object) => (await as(`/api/space${path}`, { method, body })).status;
+  /** Every call is refused. They do not depend on each other, so they go together. */
+  const refused = async (as: Guest, calls: Call[]) =>
+    expect(await Promise.all(calls.map(async ([method, path, body]) => [method, path, await status(as, method, path, body)]))).toEqual(calls.map(([method, path]) => [method, path, 403]));
 
-  // A viewer looks.
-  for (const path of ["/posts", `/posts/${idea}`, `/posts/${idea}/notes`, `/posts/${idea}/metrics`, "/channels", "/people"]) expect(await status(viewer, "GET", path)).toBe(200);
-  for (const [method, path, body] of [
-    ["POST", "/posts", draft], ["PUT", `/posts/${idea}`, draft], ["DELETE", `/posts/${idea}`], ["PUT", `/posts/${idea}/notes`, { notes: "x" }],
-    ["POST", `/posts/${idea}/metrics`], ["POST", `/posts/${idea}/retry`], ["POST", "/media", { kind: "image", contentType: "image/jpeg", size: 4 }],
-  ] as [string, string, object?][]) expect([method, path, await status(viewer, method, path, body)]).toEqual([method, path, 403]);
+  beforeAll(async () => {
+    owner = await client.signUp("Lena");
+    youtube = (await linkBoth(owner)).youtube;
+    [viewer, editor, publisher] = await Promise.all([joined(owner, "Vik", "viewer"), joined(owner, "Edi", "editor"), joined(owner, "Pia", "publisher")]);
+    [idea, scheduled] = await Promise.all([make(draft), complete(later).then(make)]);
+  }, 30_000);
 
-  // An editor writes, up to ready, and leaves what has a time alone.
-  expect(await status(editor, "POST", "/posts", draft)).toBe(201);
-  expect(await status(editor, "PUT", `/posts/${idea}/notes`, { notes: "x" })).toBe(204);
-  expect(await status(editor, "PUT", `/posts/${idea}`, ready)).toBe(200);
-  for (const when of [{ type: "now" }, { type: "schedule", at: inAWeek }]) expect(await status(editor, "PUT", `/posts/${idea}`, { ...ready, when })).toBe(403);
-  expect(await status(editor, "PUT", `/posts/${scheduled}`, draft)).toBe(403);
-  expect(await status(editor, "DELETE", `/posts/${scheduled}`)).toBe(403);
-  expect(await status(editor, "POST", `/posts/${scheduled}/retry`)).toBe(403);
-  expect(await status(editor, "DELETE", `/posts/${idea}`)).toBe(204);
+  test("a viewer looks, and changes nothing", async () => {
+    const pages = ["/posts", `/posts/${idea}`, `/posts/${idea}/notes`, `/posts/${idea}/metrics`, "/channels", "/people"];
+    expect(await Promise.all(pages.map((path) => status(viewer, "GET", path)))).toEqual(pages.map(() => 200));
+    await refused(viewer, [
+      ["POST", "/posts", draft],
+      ["PUT", `/posts/${idea}`, draft],
+      ["DELETE", `/posts/${idea}`],
+      ["PUT", `/posts/${idea}/notes`, { notes: "x" }],
+      ["POST", `/posts/${idea}/metrics`],
+      ["POST", `/posts/${idea}/retry`],
+      ["POST", "/media", { kind: "image", contentType: "image/jpeg", size: 4 }],
+    ]);
+  });
 
-  // A publisher schedules, and manages nothing.
-  const other = await make({ type: "ready" });
-  expect(await status(publisher, "PUT", `/posts/${other}`, { ...(await post({ type: "schedule", at: inAWeek })) })).toBe(200);
-  expect(await status(publisher, "DELETE", `/posts/${scheduled}`)).toBe(204);
-  for (const [method, path, body] of [
-    ["PUT", "", { name: "Mine" }], ["DELETE", ""], ["DELETE", `/channels/${youtube}`], ["POST", "/people/invites", { name: "X", role: "viewer" }], ["DELETE", `/people/${owner.space}`],
-  ] as [string, string, object?][]) expect([method, path, await status(publisher, method, path, body)]).toEqual([method, path, 403]);
-  expect((await publisher.own(`/api/channels/youtube/connect?space=${owner.space}`)).status).toBe(403);
+  test("an editor writes, up to ready, and leaves what has a time alone", async () => {
+    const ready = await complete({ type: "ready" });
+    const mine = await make(draft);
+    expect(await status(editor, "POST", "/posts", draft)).toBe(201);
+    expect(await status(editor, "PUT", `/posts/${mine}/notes`, { notes: "x" })).toBe(204);
+    expect(await status(editor, "PUT", `/posts/${mine}`, ready)).toBe(200);
+    await refused(editor, [
+      ["PUT", `/posts/${mine}`, { ...ready, when: { type: "now" } }],
+      ["PUT", `/posts/${mine}`, { ...ready, when: later }],
+      ["PUT", `/posts/${scheduled}`, draft],
+      ["DELETE", `/posts/${scheduled}`],
+      ["POST", `/posts/${scheduled}/retry`],
+    ]);
+    expect(await status(editor, "DELETE", `/posts/${mine}`)).toBe(204);
+  });
+
+  test("a publisher schedules, and manages nothing", async () => {
+    const post = await complete({ type: "ready" });
+    const id = await make(post);
+    expect(await status(publisher, "PUT", `/posts/${id}`, { ...post, when: later })).toBe(200);
+    expect(await status(publisher, "DELETE", `/posts/${id}`)).toBe(204);
+    await refused(publisher, [
+      ["PUT", "", { name: "Mine" }],
+      ["DELETE", ""],
+      ["DELETE", `/channels/${youtube}`],
+      ["POST", "/people/invites", { name: "X", role: "viewer" }],
+      ["DELETE", `/people/${owner.space}`],
+    ]);
+    expect((await publisher.own(`/api/channels/youtube/connect?space=${owner.space}`)).status).toBe(403);
+  });
 });
 
 test("an agent has its person's role", async () => {
