@@ -1,15 +1,16 @@
 import { Menu as HeadlessMenu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import type { ReactElement, ReactNode } from "react";
 
-type Props = { label: string; trigger: ReactNode; header?: ReactNode; children: ReactNode };
+/** `canShrink` lets a trigger with a long name give way when there is little room. */
+type Props = { label: string; trigger: ReactNode; canShrink?: boolean; header?: ReactNode; children: ReactNode };
 
 /** A button that opens a list of actions. */
-export function Menu({ label, trigger, header, children }: Props) {
+export function Menu({ label, trigger, canShrink = false, header, children }: Props) {
   return (
     <HeadlessMenu>
       <MenuButton
         aria-label={label}
-        className="flex cursor-pointer items-center gap-1.5 rounded-full p-0.5 pr-2 transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-brand"
+        className={`flex cursor-pointer items-center gap-1.5 rounded-full p-0.5 pr-2 transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-brand ${canShrink ? "min-w-0" : "shrink-0"}`}
       >
         {trigger}
       </MenuButton>

@@ -9,14 +9,14 @@ export function SpaceMenu() {
   const shown = useSpace() ?? lastSpace(spaces);
 
   const trigger = (
-    <span className="flex items-center gap-1.5 py-1 pl-2 text-sm font-medium">
-      <span className="max-w-24 truncate sm:max-w-36">{shown.name}</span>
+    <span className="flex min-w-0 items-center gap-1.5 py-1 pl-2 text-sm font-medium">
+      <span className="max-w-40 truncate lg:max-w-36">{shown.name}</span>
       <ChevronsUpDown className="size-4 shrink-0 text-muted" />
     </span>
   );
 
   return (
-    <Menu label={`Space: ${shown.name}`} trigger={trigger}>
+    <Menu label={`Space: ${shown.name}`} trigger={trigger} canShrink>
       {spaces.map(({ id, name }) => (
         <MenuAction key={id}>
           {(className) => (
