@@ -1,4 +1,4 @@
-import { type Channel, isLocked, mayWrite, type PostWithVideo } from "@cadence/shared";
+import { type Channel, isLocked, mayWrite, type Post, type PostWithVideo } from "@cadence/shared";
 import { redirectWithFlash } from "@foundry/ui";
 import { PostDetails } from "../../components/posts/post-details";
 import { PostForm } from "../../components/posts/post-form";
@@ -6,6 +6,7 @@ import { PostHeader } from "../../components/posts/post-header";
 import { PostOutcome } from "../../components/posts/post-outcome";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
+import { folderPage } from "../../lib/folders";
 import { movePost } from "../../lib/move-post";
 import { readPost } from "../../lib/post-form";
 import { apiOf, pathIn, useSpace } from "../../lib/space";
@@ -23,7 +24,8 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 export async function clientAction({ request, params }: Route.ClientActionArgs) {
   const path = `${apiOf(params.spaceId)}/posts/${params.postId}`;
   const page = pathIn(params.spaceId, `/posts/${params.postId}`);
-  const home = pathIn(params.spaceId, "/home");
+  /** The list the post is in: its folder's. */
+  const listOf = async () => folderPage(params.spaceId, (await load<Post>(path)).folderId);
 
   if (request.method === "PATCH") {
     const form = await request.formData();
@@ -35,21 +37,23 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
     if (state === "aside" || state === "draft") {
       const { error } = await movePost(params.spaceId, params.postId, state);
       if (error) return { error };
-      return state === "aside" ? redirectWithFlash(home, "📦", "Set aside, for later") : redirectWithFlash(page, "📝", "It is a draft again");
+      return state === "aside" ? redirectWithFlash(await listOf(), "📦", "Set aside, for later") : redirectWithFlash(page, "📝", "It is a draft again");
     }
     const { error } = await change(`${path}/retry`, { body: {} });
     return error ? { error } : redirectWithFlash(page, "🔁", "It goes out again within a minute");
   }
 
   if (request.method === "DELETE") {
+    // Asked for first, as the post is gone after.
+    const list = await listOf();
     const { error } = await change(path, { method: "DELETE" });
-    return error ? { error } : redirectWithFlash(home, "🧹", "The post is deleted");
+    return error ? { error } : redirectWithFlash(list, "🧹", "The post is deleted");
   }
 
   const { data: body, error } = await readPost(request);
   if (!body) return { error };
   const saved = await change(path, { method: "PUT", body });
-  return saved.error ? { error: saved.error } : redirectWithFlash(home, "✨", "Your post is saved");
+  return saved.error ? { error: saved.error } : redirectWithFlash(await listOf(), "✨", "Your post is saved");
 }
 
 export default function EditPost({ loaderData: { post, channels }, actionData }: Route.ComponentProps) {

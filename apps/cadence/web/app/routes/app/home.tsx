@@ -1,23 +1,28 @@
-import type { Channel, PostPage } from "@cadence/shared";
-import { buttonClass, ConfirmEmail, CursorPages, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
-import { CalendarClock, ListFilter, Plus } from "lucide-react";
-import { Link, Outlet, useNavigation, useSearchParams } from "react-router";
-import { FolderBar } from "../../components/folders/folder-bar";
-import { StageFilter } from "../../components/posts/stage-filter";
-import { PostGrid } from "../../components/posts/post-tile";
+import { type Channel, type PostPage, UNSORTED } from "@cadence/shared";
+import { buttonClass, ConfirmEmail, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
+import { CalendarClock, FolderOpen, FolderPlus, Plus } from "lucide-react";
+import { Link, Navigate, Outlet, useSearchParams } from "react-router";
+import { FolderGrid } from "../../components/folders/folder-grid";
+import { FolderHeader } from "../../components/folders/folder-header";
+import { PostList } from "../../components/posts/post-list";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
-import { useUser } from "../../lib/user";
+import { UNSORTED_LABEL, useFolders } from "../../lib/folders";
 import { apiOf, useCan, useSpacePath } from "../../lib/space";
+import { useUser } from "../../lib/user";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => titleOf("Your posts");
 
-/** A page of posts, newest first. `?after=` is the last post of the page before, and `?stages=` and `?folder=` keep only some. */
+/**
+ * A page of the posts in the folder open, or of those in none, newest first. `?after=` is the last post of the
+ * page before, and `?stages=` keeps only some.
+ */
 export async function clientLoader({ request, params }: Route.ClientLoaderArgs) {
   const api = apiOf(params.spaceId);
   const query = new URLSearchParams([...new URL(request.url).searchParams].filter(([name]) => ["after", "stages", "folder"].includes(name)));
+  if (!query.has("folder")) query.set("folder", UNSORTED);
   const [page, channels] = await Promise.all([
     load<PostPage>(`${api}/posts?${query}`),
     load<Channel[]>(`${api}/channels`),
@@ -32,62 +37,80 @@ export async function clientAction() {
   return error ? { error } : redirectWithFlash("/home", "📬", "Check your inbox");
 }
 
-export default function Home({ loaderData: { posts, next, channels }, actionData }: Route.ComponentProps) {
+/** The folders, then the posts in none. With a folder open, only its posts. */
+export default function Home({ loaderData, actionData }: Route.ComponentProps) {
   const user = useUser();
   const path = useSpacePath();
+  const canEdit = useCan()("editor");
+  const folders = useFolders();
   const [params] = useSearchParams();
-  const filtered = params.has("stages") || params.has("folder");
-  const loading = useNavigation().state === "loading";
-  const [firstName] = user.name.split(" ");
-  const newPost = useCan()("editor") && (
+  const folderId = params.get("folder");
+  const folder = folders.find(({ id }) => id === folderId);
+  if (folderId && !folder) return <Navigate to={path("/home")} replace />;
+
+  const newPost = canEdit && (
     <Link to={{ pathname: path("/home/new"), search: params.toString() }} preventScrollReset className={buttonClass()}>
       <Plus className="size-4" />
       New post
     </Link>
   );
 
+  if (folder) {
+    return (
+      <div className="space-y-6">
+        <FolderHeader folder={folder}>{newPost}</FolderHeader>
+        <PostList
+          {...loaderData}
+          empty={<EmptyState icon={<FolderOpen />} title="This folder is empty" text="Make a post here, or open another post and choose this folder on it." action={newPost} />}
+        />
+        <Outlet />
+      </div>
+    );
+  }
+
+  const [firstName] = user.name.split(" ");
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">
             Hi {firstName} <Emoji wave>👋</Emoji>
           </h1>
           <p className="text-muted">Here are your posts.</p>
         </div>
-        {(posts.length > 0 || filtered) && newPost}
+        {canEdit && (
+          <div className="flex shrink-0 gap-2">
+            <Link to={path("/home/folders/new")} preventScrollReset className={buttonClass({ variant: "secondary" })}>
+              <FolderPlus className="size-4" />
+              <span className="max-sm:sr-only">New folder</span>
+            </Link>
+            {newPost}
+          </div>
+        )}
       </div>
       {!user.emailVerified && <ConfirmEmail why="to make sure it is yours" error={actionData?.error} />}
-      {(posts.length > 0 || filtered) && (
-        <div className="space-y-3">
-          <FolderBar />
-          <StageFilter />
-        </div>
+      {folders.length > 0 && (
+        <>
+          <FolderGrid folders={folders} />
+          <hr className="border-line-strong" />
+          <h2 className="font-semibold">{UNSORTED_LABEL}</h2>
+        </>
       )}
-      {posts.length > 0 ? (
-        <div aria-busy={loading} className="space-y-6 transition-opacity delay-100 aria-busy:opacity-50">
-          <PostGrid posts={posts} channels={channels} />
-          <CursorPages next={next} />
-        </div>
-      ) : filtered ? (
-        <EmptyState
-          icon={<ListFilter />}
-          title="No posts here"
-          text={params.has("stages") ? "None of your posts match this filter." : "Open a post to put it in this folder, or make a new one here."}
-          action={
-            <Link to={path("/home")} className={buttonClass({ variant: "secondary" })}>
-              Show all posts
-            </Link>
-          }
-        />
-      ) : (
-        <EmptyState
-          icon={<CalendarClock />}
-          title="Create your first post"
-          text="Start with a title, then add the video and choose whether it goes to YouTube, Instagram or both."
-          action={newPost}
-        />
-      )}
+      <PostList
+        {...loaderData}
+        empty={
+          folders.length > 0 ? (
+            <p className="text-sm text-muted">Every post is in a folder.</p>
+          ) : (
+            <EmptyState
+              icon={<CalendarClock />}
+              title="Create your first post"
+              text="Start with a title, then add the video and choose whether it goes to YouTube, Instagram or both."
+              action={newPost}
+            />
+          )
+        }
+      />
       <Outlet />
     </div>
   );

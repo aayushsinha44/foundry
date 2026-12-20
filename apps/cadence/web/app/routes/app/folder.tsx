@@ -5,11 +5,11 @@ import { FolderPlus, Trash2 } from "lucide-react";
 import { Form, Navigate } from "react-router";
 import { change } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
-import { useFolders } from "../../lib/folders";
+import { folderPage, useFolders } from "../../lib/folders";
 import { apiOf, pathIn } from "../../lib/space";
 import type { Route } from "./+types/folder";
 
-export const meta: Route.MetaFunction = ({ params }) => titleOf(params.folderId ? "Change a folder" : "New folder");
+export const meta: Route.MetaFunction = ({ params }) => titleOf(params.folderId ? "Rename a folder" : "New folder");
 
 /** Makes a folder, or renames or deletes the one in the address. */
 export async function clientAction({ request, params: { spaceId, folderId } }: Route.ClientActionArgs) {
@@ -21,9 +21,11 @@ export async function clientAction({ request, params: { spaceId, folderId } }: R
 
   const { data: body, error } = check(folderSchema, Object.fromEntries(await request.formData()));
   if (!body) return { error };
+  // Back to the folder if it was open, or to all of them.
+  const open = new URL(request.url).searchParams.get("folder");
   const saved = folderId ? await change<undefined>(`${folders}/${folderId}`, { method: "PUT", body }) : await change<{ id: string }>(folders, { body });
   if (saved.error) return { error: saved.error };
-  return redirectWithFlash(pathIn(spaceId, `/home?folder=${folderId ?? saved.data?.id}`), "📁", folderId ? "The folder is renamed" : `${body.name} is ready. Choose it on a post`);
+  return redirectWithFlash(folderPage(spaceId, open), "📁", folderId ? "The folder is renamed" : `${body.name} is ready to open`);
 }
 
 /** A new folder, or one to change, over the posts. */
@@ -33,8 +35,8 @@ export default function FolderPage({ params: { folderId }, actionData }: Route.C
 
   return (
     <ModalPage
-      title={folder ? "Change folder" : "New folder"}
-      description={folder ? "Deleting it keeps its posts, in Unsorted." : "Group posts that belong together, such as a series."}
+      title={folder ? "Rename folder" : "New folder"}
+      description={folder ? "Or delete it, which keeps its posts, in Unsorted." : "Group posts that belong together, such as a series."}
       error={actionData?.error}
     >
       <Form id="folder" method="post">
