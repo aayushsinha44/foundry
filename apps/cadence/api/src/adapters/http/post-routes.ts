@@ -1,4 +1,4 @@
-import { postQuerySchema, postSchema } from "@cadence/shared";
+import { notesSchema, postQuerySchema, postSchema } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -17,6 +17,11 @@ export const postRoutes = new Hono<AppEnv>()
   .put("/:id", validPost, async (c) =>
     c.json(await c.var.container.savePost.execute(c.var.user.id, c.req.param("id"), c.req.valid("json"))),
   )
+  .get("/:id/notes", async (c) => c.json(await c.var.container.postNotes.get(c.var.user.id, c.req.param("id"))))
+  .put("/:id/notes", zValidator("json", notesSchema), async (c) => {
+    await c.var.container.postNotes.save(c.var.user.id, c.req.param("id"), c.req.valid("json"));
+    return c.body(null, 204);
+  })
   .get("/:id/metrics", async (c) => c.json(await c.var.container.getMetrics.execute(c.var.user.id, c.req.param("id"))))
   /** Asks each platform now, and saves what they say. */
   .post("/:id/metrics", async (c) => {

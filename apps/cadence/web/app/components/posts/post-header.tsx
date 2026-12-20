@@ -3,7 +3,7 @@ import { BackLink, ConfirmButton, SubmitButton } from "@foundry/ui";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { Form, NavLink } from "react-router";
 
-/** The top of a post's pages: its title, deleting it and, once it is out somewhere, its tabs. */
+/** The top of a post's pages: its title, deleting it, and its tabs. Metrics come once it is out somewhere. */
 export function PostHeader({ post }: { post: Post }) {
   const page = `/posts/${post.id}`;
   return (
@@ -31,12 +31,11 @@ export function PostHeader({ post }: { post: Post }) {
           </ConfirmButton>
         </div>
       </div>
-      {post.targets.some(({ status }) => status === "published") && (
-        <nav aria-label="About this post" className="flex gap-6 border-b border-line">
-          <Tab to={page} label="Post" />
-          <Tab to={`${page}/metrics`} label="Metrics" />
-        </nav>
-      )}
+      <nav aria-label="About this post" className="flex gap-6 border-b border-line">
+        <Tab to={page} label="Post" />
+        <Tab to={`${page}/notes`} label="Notes" />
+        {post.targets.some(({ status }) => status === "published") && <Tab to={`${page}/metrics`} label="Metrics" />}
+      </nav>
     </>
   );
 }

@@ -7,6 +7,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./rich-text": "./src/rich-text/index.ts",
     "./theme.css": "./src/theme.css"
   },
   "peerDependencies": {
@@ -23,6 +24,13 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
     "@headlessui/react": "^2.2.10",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-list": "^3.35.2",
+    "@tiptap/extensions": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "lucide-react": "^1.90.0"
   }
 }

@@ -7,6 +7,10 @@ export interface PostRepository {
   find(userId: string, id: string): Promise<Post | undefined>;
   /** Creates the post, or replaces it and its channels, which are scheduled if it has a time. */
   save(userId: string, id: string, post: PostInput, publishAt: Date | null): Promise<{ targetIds: string[] }>;
+  /** Undefined if the user has no such post. */
+  findNotes(userId: string, id: string): Promise<string | undefined>;
+  /** False if the user has no such post. Saving the post itself leaves its notes as they are. */
+  saveNotes(userId: string, id: string, notes: string): Promise<boolean>;
   delete(id: string): Promise<void>;
   /** Schedules the post's failed channels again, for the scheduler's next run. */
   retryFailed(id: string, now: Date): Promise<{ targetIds: string[] }>;

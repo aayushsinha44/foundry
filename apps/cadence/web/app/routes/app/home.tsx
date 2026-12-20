@@ -1,6 +1,6 @@
 import type { Channel, PostPage } from "@cadence/shared";
 import { buttonClass, ConfirmEmail, CursorPages, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
-import { CalendarClock, ListFilter, Plus } from "lucide-react";
+import { CalendarClock, Lightbulb, ListFilter, Plus } from "lucide-react";
 import { Link, useNavigation, useSearchParams } from "react-router";
 import { StageFilter } from "../../components/posts/stage-filter";
 import { PostGrid } from "../../components/posts/post-tile";
@@ -36,10 +36,16 @@ export default function Home({ loaderData: { posts, next, channels }, actionData
   const loading = useNavigation().state === "loading";
   const [firstName] = user.name.split(" ");
   const newPost = (
-    <Link to="/posts/new" className={buttonClass()}>
-      <Plus className="size-4" />
-      New post
-    </Link>
+    <div className="flex shrink-0 gap-2">
+      <Link to="/posts/idea" className={buttonClass({ variant: "secondary" })}>
+        <Lightbulb className="size-4" />
+        <span className="max-sm:sr-only">New idea</span>
+      </Link>
+      <Link to="/posts/new" className={buttonClass()}>
+        <Plus className="size-4" />
+        New post
+      </Link>
+    </div>
   );
 
   return (

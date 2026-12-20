@@ -31,6 +31,7 @@ import { LinkChannel } from "./application/link-channel";
 import { ListPosts } from "./application/list-posts";
 import { EnqueueDue } from "./application/enqueue-due";
 import { GetMetrics } from "./application/get-metrics";
+import { PostNotes } from "./application/post-notes";
 import { PublishTarget } from "./application/publish-target";
 import { RefreshMetrics } from "./application/refresh-metrics";
 import { RetryPost } from "./application/retry-post";
@@ -111,6 +112,7 @@ export async function createContainer(env: Env, origin: string) {
     finishUpload,
     getPost: new GetPost(posts, media),
     importMedia: new ImportMedia(startUpload, uploadPart, finishUpload),
+    postNotes: new PostNotes(posts),
     retryPost: new RetryPost(posts, media, queue),
     savePost: new SavePost(posts, media, deleteMedia, channels, queue),
     startUpload,

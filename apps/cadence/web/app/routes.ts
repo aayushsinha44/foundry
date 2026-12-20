@@ -17,7 +17,9 @@ export default [
     route("channels", "routes/app/channels.tsx"),
     route("agents", "routes/app/agents.tsx"),
     route("posts/new", "routes/app/new-post.tsx"),
+    route("posts/idea", "routes/app/new-idea.tsx"),
     route("posts/:postId", "routes/app/edit-post.tsx"),
+    route("posts/:postId/notes", "routes/app/post-notes.tsx"),
     route("posts/:postId/metrics", "routes/app/post-metrics.tsx"),
   ]),
 ] satisfies RouteConfig;

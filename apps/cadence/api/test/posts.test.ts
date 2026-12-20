@@ -168,3 +168,26 @@ test("posts come a page at a time, newest first, and a month at a time for the c
   await zoe(`/api/posts/${ids[0]}`, { method: "PUT", body: { ...details, title: "One", when: { type: "now" }, videoId, thumbnailId: null, targets: [yt] } });
   expect((await pages.execute(me.id, month)).posts.map(({ title }) => title)).toEqual(["One"]);
 });
+
+test("a post has notes, which saving the post leaves alone, and only its owner can read or change", async () => {
+  const zoya = await client.signUp("Zoya");
+  const { id } = await (await zoya("/api/posts", { body: { title: "An idea", when: { type: "draft" } } })).json<{ id: string }>();
+  const notesOf = async () => (await zoya(`/api/posts/${id}/notes`)).json();
+  expect(await notesOf()).toEqual({ notes: "" });
+
+  const notes = "# Script\n\n- [ ] Film the dal";
+  expect((await zoya(`/api/posts/${id}/notes`, { method: "PUT", body: { notes } })).status).toBe(204);
+  expect((await zoya(`/api/posts/${id}`, { method: "PUT", body: { title: "A better title", when: { type: "draft" } } })).status).toBe(200);
+  expect(await notesOf()).toEqual({ notes });
+  expect(await (await zoya(`/api/posts/${id}`)).json()).not.toHaveProperty("notes");
+
+  // Also once it is out.
+  await client.db.prepare("UPDATE posts SET publish_at = 1 WHERE id = ?").bind(id).run();
+  expect((await zoya(`/api/posts/${id}/notes`, { method: "PUT", body: { notes: "It went well" } })).status).toBe(204);
+
+  const other = await client.signUp("Noor");
+  expect((await other(`/api/posts/${id}/notes`)).status).toBe(404);
+  expect((await other(`/api/posts/${id}/notes`, { method: "PUT", body: { notes: "mine" } })).status).toBe(404);
+  expect(await notesOf()).toEqual({ notes: "It went well" });
+  expect((await zoya(`/api/posts/${id}/notes`, { method: "PUT", body: { notes: "a".repeat(100_001) } })).status).toBe(400);
+});
