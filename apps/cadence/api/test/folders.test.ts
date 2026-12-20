@@ -76,12 +76,26 @@ test("folders stay in their space, and a viewer cannot change them", async () =>
   expect(await client.db.prepare("SELECT count(*) AS n FROM folders WHERE space_id = ?").bind(lena.space).first("n")).toBe(0);
 });
 
-test("an agent makes a folder, sorts a post into it, and lists it", async () => {
+test("an agent can do all of it: make, fill, list, rename and delete a folder, and leave posts in none", async () => {
   const mira = await client.signUp("Mira");
-  const post = await idea(mira, "Poha");
+  const loose = await idea(mira, "Poha");
   const agent = await connectAgent(client, mira);
+  type Made = { id: string; folderId: string | null };
+  const draft = { when: { type: "draft" } };
+
   const { id } = (await agent<{ id: string }>("create_folder", { name: "Breakfast" })).body;
-  expect((await agent("move_to_folder", { id: post, folderId: id })).body).toMatchObject({ title: "Poha", folderId: id });
-  expect((await agent<PostPage>("list_posts", { folder: id })).body.posts).toHaveLength(1);
-  expect((await agent("list_folders")).body).toEqual([{ id, name: "Breakfast", posts: 1 }]);
+  expect((await agent<Made>("create_post", { title: "Upma", folderId: id, ...draft })).body.folderId).toBe(id);
+  expect((await agent<Made>("create_post", { title: "No folder", ...draft })).body.folderId).toBeNull();
+  // A folder that is not there makes no post.
+  expect((await agent("create_post", { title: "Lost", folderId: "gone", ...draft })).body).toBe("This folder no longer exists.");
+  expect(await titles(mira, "")).toEqual(["No folder", "Poha", "Upma"]);
+
+  expect((await agent("move_to_folder", { id: loose, folderId: id })).body).toMatchObject({ title: "Poha", folderId: id });
+  expect((await agent<PostPage>("list_posts", { folder: id })).body.posts.map(({ title }) => title)).toEqual(["Upma", "Poha"]);
+  expect((await agent<PostPage>("list_posts", { folder: "unsorted" })).body.posts.map(({ title }) => title)).toEqual(["No folder"]);
+  expect((await agent<Made>("move_to_folder", { id: loose, folderId: null })).body.folderId).toBeNull();
+
+  expect((await agent("rename_folder", { folderId: id, name: "Mornings" })).body).toEqual([{ id, name: "Mornings", posts: 1 }]);
+  expect((await agent("delete_folder", { folderId: id })).body).toEqual([]);
+  expect(await titles(mira, "folder=unsorted")).toEqual(["No folder", "Poha", "Upma"]);
 });

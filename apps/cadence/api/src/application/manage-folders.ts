@@ -9,6 +9,11 @@ export class ManageFolders {
     return this.folders.list(spaceId);
   }
 
+  /** Stops when the space has no such folder. */
+  async check(spaceId: string, id: string) {
+    if (!(await this.folders.list(spaceId)).some((folder) => folder.id === id)) throw gone();
+  }
+
   async create(spaceId: string, name: string) {
     await this.checkName(spaceId, name);
     const id = crypto.randomUUID();
