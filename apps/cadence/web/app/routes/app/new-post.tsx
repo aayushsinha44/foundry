@@ -19,7 +19,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   return saved.error ? { error: saved.error } : redirectWithFlash("/home", "🎬", "Your post is saved");
 }
 
-/** A full page, not a modal: going back would close a modal, and stop the upload with it. */
+/** Everything about a post at once, for a day chosen in the calendar. A full page, not a modal: going back would close a modal, and stop the upload with it. */
 export default function NewPost({ loaderData: channels, actionData }: Route.ComponentProps) {
   // From a day in the calendar.
   const day = useSearchParams()[0].get("day");
@@ -28,7 +28,7 @@ export default function NewPost({ loaderData: channels, actionData }: Route.Comp
       <div className="space-y-3">
         <BackLink to="/home" label="Back to posts" />
         <h1 className="text-2xl font-semibold tracking-tight">New post</h1>
-        <p className="text-muted">Start with just a title and finish it later, or fill in everything now.</p>
+        <p className="text-muted">Upload the video once, then choose where it goes.</p>
       </div>
       <PostForm channels={channels} scheduleAt={day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? timeOnDay(day) : undefined} error={actionData?.error} />
     </div>
