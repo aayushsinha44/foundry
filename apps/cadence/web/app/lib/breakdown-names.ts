@@ -29,13 +29,20 @@ const names: Record<string, string> = {
   WHATS_APP_BUSINESS: "WhatsApp Business",
   COPY_PASTE: "Copied link",
   user_specified: "Another gender",
+  CORE: "YouTube",
+  KIDS: "YouTube Kids",
+  MUSIC: "YouTube Music",
+  GAMING: "YouTube Gaming",
 };
 
 const countries = new Intl.DisplayNames(undefined, { type: "region", fallback: "code" });
 
-/** What to call a row: search words, websites and cities as they are, and YouTube's keys in plain words. */
+/** Breakdowns whose keys are already words to read. */
+const asTheyAre: BreakdownId[] = ["searches", "hashtags", "related", "websites", "embeds", "cities"];
+
+/** What to call a row: search words, websites and the like as they are, and YouTube's keys in plain words. */
 export function nameOfKey(id: BreakdownId, key: string) {
-  if (id === "searches" || id === "websites" || id === "cities") return key;
+  if (asTheyAre.includes(id)) return key;
   if (id === "countries") return key === "ZZ" ? "Unknown" : countries.of(key) ?? key;
   if (id === "ages") return key.replace("age", "").replace(/-$/, " and over").replace("-", " to ");
   const words = key.replaceAll("_", " ").toLowerCase();

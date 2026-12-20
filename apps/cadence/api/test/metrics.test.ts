@@ -43,18 +43,19 @@ const insight = (name: string, value: number) => ({ name, values: [{ value }] })
 
 /** YouTube Analytics' answers, by dimension, or the totals under "". */
 const reports: Record<string, { metrics: string[]; rows: (string | number)[][] }> = {
-  "": { metrics: ["views", "estimatedMinutesWatched", "averageViewPercentage", "shares"], rows: [[90, 30, 71.5, 4]] },
+  "": { metrics: ["views", "estimatedMinutesWatched", "averageViewPercentage", "shares", "cardImpressions", "cardClicks"], rows: [[90, 30, 71.5, 4, 50, 2]] },
   day: { metrics: ["views", "estimatedMinutesWatched"], rows: [["2026-12-01", 40, 10], ["2026-12-02", 50, 20]] },
-  elapsedVideoTimeRatio: { metrics: ["audienceWatchRatio", "relativeRetentionPerformance"], rows: [[0.02, 0.8, 0.6], [0.01, 1.2, 0.7]] },
+  elapsedVideoTimeRatio: { metrics: ["audienceWatchRatio", "relativeRetentionPerformance", "startedWatching", "stoppedWatching", "totalSegmentImpressions"], rows: [[0.02, 0.8, 0.6, 1, 9, 80], [0.01, 1.2, 0.7, 90, 3, 110]] },
   country: { metrics: ["views", "estimatedMinutesWatched"], rows: [["NP", 5, 1], ["IN", 85, 29], ["US", 0, 0]] },
-  ageGroup: { metrics: ["viewerPercentage"], rows: [["age18-24", 62.5]] },
+  "ageGroup,gender": { metrics: ["viewerPercentage"], rows: [["age25-34", "male", 25], ["age18-24", "female", 50], ["age18-24", "male", 20]] },
 };
 
 function reportOf(url: string) {
   const { searchParams } = new URL(url);
   const dimension = searchParams.get("dimensions") ?? "";
-  const { metrics, rows } = reports[dimension] ?? { metrics: [], rows: [] };
-  return Response.json({ columnHeaders: [...(dimension ? [dimension] : []), ...metrics].map((name) => ({ name })), rows });
+  const known = searchParams.get("metrics") === "uniques" ? undefined : reports[dimension];
+  const { metrics, rows } = known ?? { metrics: [], rows: [] };
+  return Response.json({ columnHeaders: [...(dimension ? dimension.split(",") : []), ...metrics].map((name) => ({ name })), rows });
 }
 
 const insights: Record<string, number> = {
@@ -97,7 +98,7 @@ test("refreshing reads every channel's metrics, and a second time that day repla
 
   const [youtube, instagram] = await metricsOf(id);
   expect(youtube!.days).toEqual([
-    { day: new Date().toISOString().slice(0, 10), readAt: expect.any(String), note: null, metrics: { views: 150, likes: 9, comments: 2, watchTime: 1800, averageWatched: 71.5, shares: 4 } },
+    { day: new Date().toISOString().slice(0, 10), readAt: expect.any(String), note: null, metrics: { views: 150, likes: 9, comments: 2, watchTime: 1800, averageWatched: 71.5, shares: 4, cardImpressions: 50, cardClicks: 2, cardClickRate: 4 } },
   ]);
   expect(instagram!.days).toMatchObject([{ metrics: { views: 300, saves: 5, averageWatchTime: 8.2, reposts: 1, viewers: 250, totalViews: 310, facebookViews: 12 }, note: null }]);
 });
@@ -130,17 +131,48 @@ test("YouTube says who watched, how, and where they stopped, and one report it r
   const id = await published();
   platformsAnswer();
   fakePlatform({
-    [REPORTS]: (url) => (url.includes("ageGroup") ? Response.json({ error: { message: "The query is not supported", code: 400 } }, { status: 400 }) : reportOf(url)),
+    [REPORTS]: (url) => (url.includes("operatingSystem") ? Response.json({ error: { message: "The query is not supported", code: 400 } }, { status: 400 }) : reportOf(url)),
   });
 
   expect((await refresh(id)).status).toBe(204);
   const [youtube, instagram] = await metricsOf(id);
   expect(youtube!.details).toEqual({
     daily: [{ day: "2026-12-01", metrics: { views: 40, watchTime: 600 } }, { day: "2026-12-02", metrics: { views: 50, watchTime: 1200 } }],
-    retention: [{ at: 0.01, watched: 1.2, compared: 0.7 }, { at: 0.02, watched: 0.8, compared: 0.6 }],
-    breakdowns: { countries: [{ key: "IN", value: 85, watchTime: 1740 }, { key: "NP", value: 5, watchTime: 60 }] },
+    retention: [
+      { at: 0.01, watched: 1.2, compared: 0.7, started: 90, stopped: 3, seen: 110 },
+      { at: 0.02, watched: 0.8, compared: 0.6, started: 1, stopped: 9, seen: 80 },
+    ],
+    breakdowns: {
+      countries: [{ key: "IN", value: 85, watchTime: 1740 }, { key: "NP", value: 5, watchTime: 60 }],
+      ages: [
+        { key: "age18-24", value: 70, parts: [{ key: "female", value: 50 }, { key: "male", value: 20 }] },
+        { key: "age25-34", value: 25, parts: [{ key: "male", value: 25 }] },
+      ],
+      genders: [{ key: "female", value: 50 }, { key: "male", value: 45 }],
+    },
   });
   expect(instagram!.details).toBeNull();
+});
+
+test("suggested videos are named by their titles, and daily viewers join the day", async () => {
+  const id = await published();
+  platformsAnswer();
+  fakePlatform({
+    [VIDEOS]: (url) =>
+      Response.json(url.includes("snippet") ? { items: [{ id: "yt-other", snippet: { title: "Rajma" } }] } : statistics("120")),
+    [REPORTS]: (url) => {
+      const { searchParams } = new URL(url);
+      const answer = (name: string, metric: string, rows: (string | number)[][]) => Response.json({ columnHeaders: [{ name }, { name: metric }], rows });
+      if (searchParams.get("filters")!.includes("RELATED_VIDEO")) return answer("insightTrafficSourceDetail", "views", [["yt-other", 8], ["yt-gone", 2]]);
+      if (searchParams.get("metrics") === "uniques") return answer("day", "uniques", [["2026-12-02", 33]]);
+      return reportOf(url);
+    },
+  });
+
+  await refresh(id);
+  const { details } = (await metricsOf(id))[0]!;
+  expect(details!.breakdowns.related).toEqual([{ key: "Rajma", value: 8 }, { key: "yt-gone", value: 2 }]);
+  expect(details!.daily.map(({ metrics }) => metrics.viewers)).toEqual([undefined, 33]);
 });
 
 test("YouTube's zeros before it has worked through a new video are left out, and no breakdowns are asked for", async () => {
