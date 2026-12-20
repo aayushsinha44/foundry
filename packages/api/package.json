@@ -5,7 +5,7 @@
   "sideEffects": false,
   "exports": "./src/index.ts",
   "dependencies": {
-    "hono": "^5.0.1"
+    "hono": "^5.0.2"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

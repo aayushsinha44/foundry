@@ -22,7 +22,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "@headlessui/react": "^2.2.10",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-list": "^3.35.2",
@@ -31,6 +31,6 @@
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
-    "lucide-react": "^1.90.0"
+    "lucide-react": "^1.91.0"
   }
 }
