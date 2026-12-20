@@ -1,5 +1,6 @@
 export { accounts, sessions, verifications } from "@foundry/auth";
 export * from "./channels";
+export * from "./folders";
 export * from "./media";
 export * from "./post-metrics";
 export * from "./post-targets";

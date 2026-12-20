@@ -2,9 +2,10 @@ import { isLocked, mayWrite, type Post } from "@cadence/shared";
 import { BackLink, ConfirmButton, SubmitButton } from "@foundry/ui";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { Form, NavLink } from "react-router";
+import { FolderSelect } from "../folders/folder-select";
 import { useSpace, useSpacePath } from "../../lib/space";
 
-/** The top of a post's pages: its title, deleting it, and its tabs. Metrics come once it is out somewhere. */
+/** The top of a post's pages: its title, deleting it, its folder, and its tabs. Metrics come once it is out somewhere. */
 export function PostHeader({ post }: { post: Post }) {
   const path = useSpacePath();
   const canWrite = mayWrite(useSpace()!.role, post);
@@ -12,13 +13,13 @@ export function PostHeader({ post }: { post: Post }) {
   return (
     <>
       <BackLink to={path("/home")} label="Back to posts" />
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{post.title}</h1>
           <p className="text-muted">{isLocked(post) ? "It has gone out, so it can no longer change." : canWrite ? "Change anything until it goes out." : "You can look at it, but not change it."}</p>
         </div>
         {canWrite && (
-          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
             {!post.publishAt && <SetAside post={post} page={page} />}
             <ConfirmButton
               variant="dangerOutline"
@@ -36,6 +37,7 @@ export function PostHeader({ post }: { post: Post }) {
           </div>
         )}
       </div>
+      <FolderSelect post={post} page={page} />
       <nav aria-label="About this post" className="flex gap-6 border-b border-line">
         <Tab to={page} label="Post" />
         <Tab to={`${page}/notes`} label="Notes" />

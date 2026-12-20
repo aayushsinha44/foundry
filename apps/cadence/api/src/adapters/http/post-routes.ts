@@ -1,4 +1,4 @@
-import { notesSchema, postQuerySchema, postSchema } from "@cadence/shared";
+import { notesSchema, placeSchema, postQuerySchema, postSchema } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -22,6 +22,10 @@ export const postRoutes = new Hono<SpaceEnv>()
   .get("/:id/notes", async (c) => c.json(await c.var.container.postNotes.get(c.var.space.id, c.req.param("id"))))
   .put("/:id/notes", requireRole("editor"), zValidator("json", notesSchema), async (c) => {
     await c.var.container.postNotes.save(c.var.space.id, c.req.param("id"), c.req.valid("json"));
+    return c.body(null, 204);
+  })
+  .put("/:id/folder", requireRole("editor"), zValidator("json", placeSchema), async (c) => {
+    await c.var.container.manageFolders.place(c.var.space.id, c.req.param("id"), c.req.valid("json").folderId);
     return c.body(null, 204);
   })
   .get("/:id/metrics", async (c) => c.json(await c.var.container.getMetrics.execute(c.var.space.id, c.req.param("id"))))

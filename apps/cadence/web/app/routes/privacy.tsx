@@ -32,7 +32,7 @@ export default function Privacy() {
           </li>
           <li>
             <strong>What you schedule:</strong> the videos you upload, with their titles, captions, tags
-            and times, and the notes you write about them, which are never posted.
+            and times, and the folders and notes you keep them with, which are never posted.
           </li>
           <li>
             <strong>Channels you connect:</strong> the account's id and name on YouTube or Instagram, and

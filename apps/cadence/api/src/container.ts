@@ -6,6 +6,7 @@ import { HmacMediaLinks } from "./adapters/crypto/hmac-media-links";
 import { HmacUploadLinks } from "./adapters/crypto/hmac-upload-links";
 import { createDb } from "./adapters/db/db";
 import { DrizzleChannelRepository } from "./adapters/db/drizzle-channel-repository";
+import { DrizzleFolderRepository } from "./adapters/db/drizzle-folder-repository";
 import { DrizzleMediaRepository } from "./adapters/db/drizzle-media-repository";
 import { DrizzleMetricsRepository } from "./adapters/db/drizzle-metrics-repository";
 import { DrizzlePeopleRepository } from "./adapters/db/drizzle-people-repository";
@@ -39,6 +40,7 @@ import { ListSpaces } from "./application/list-spaces";
 import { EnqueueDue } from "./application/enqueue-due";
 import { GetMetrics } from "./application/get-metrics";
 import { PostNotes } from "./application/post-notes";
+import { ManageFolders } from "./application/manage-folders";
 import { PublishTarget } from "./application/publish-target";
 import { RefreshMetrics } from "./application/refresh-metrics";
 import { RetryPost } from "./application/retry-post";
@@ -121,6 +123,7 @@ export async function createContainer(env: Env, origin: string) {
     finishUpload,
     getPost: new GetPost(posts, media),
     importMedia: new ImportMedia(startUpload, uploadPart, finishUpload),
+    manageFolders: new ManageFolders(new DrizzleFolderRepository(db)),
     postNotes: new PostNotes(posts),
     retryPost: new RetryPost(posts, media, queue),
     spaces,

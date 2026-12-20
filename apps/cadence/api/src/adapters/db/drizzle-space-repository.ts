@@ -3,7 +3,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { SpaceRepository } from "../../application/ports/space-repository";
 import type { Db } from "./db";
 import { deleteMetrics } from "./delete-metrics";
-import { channels, media, posts, postTargets, spaceInvites, spaceMembers, spaces, users } from "./schema";
+import { channels, folders, media, posts, postTargets, spaceInvites, spaceMembers, spaces, users } from "./schema";
 
 export class DrizzleSpaceRepository implements SpaceRepository {
   constructor(private db: Db) {}
@@ -55,6 +55,7 @@ export class DrizzleSpaceRepository implements SpaceRepository {
       deleteMetrics(this.db, this.isIn(id)),
       this.db.delete(postTargets).where(this.isIn(id)),
       this.db.delete(posts).where(eq(posts.spaceId, id)),
+      this.db.delete(folders).where(eq(folders.spaceId, id)),
       this.db.delete(media).where(eq(media.spaceId, id)),
       this.db.delete(channels).where(eq(channels.spaceId, id)),
       this.db.delete(spaceInvites).where(eq(spaceInvites.spaceId, id)),

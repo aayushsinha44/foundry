@@ -1,4 +1,4 @@
-import { type IdleState, isUnfinished, type Post, type PostInput, type PostQuery, type Stage, type Target, type TargetState } from "@cadence/shared";
+import { type IdleState, isUnfinished, type Post, type PostInput, type PostQuery, type Stage, type Target, type TargetState, UNSORTED } from "@cadence/shared";
 import { and, desc, eq, exists, getTableColumns, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, notExists, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { PostRepository } from "../../application/ports/post-repository";
@@ -38,7 +38,7 @@ const toPost = ({ spaceId, createdAt, updatedAt, publishAt, ...row }: PostRow, t
 export class DrizzlePostRepository implements PostRepository {
   constructor(private db: Db) {}
 
-  async list(spaceId: string, { after, from, to, postedSince, stages, size }: PostQuery & { size: number }) {
+  async list(spaceId: string, { after, from, to, postedSince, stages, folder, size }: PostQuery & { size: number }) {
     const rows = await this.db
       .select(columns)
       .from(posts)
@@ -49,6 +49,7 @@ export class DrizzlePostRepository implements PostRepository {
           to ? lt(posts.publishAt, new Date(to)) : undefined,
           postedSince ? this.isOpenOrSince(new Date(postedSince)) : undefined,
           stages ? or(...stages.split(",").map((stage) => this.isIn(stage as Stage))) : ne(posts.state, "aside"),
+          folder ? (folder === UNSORTED ? isNull(posts.folderId) : eq(posts.folderId, folder)) : undefined,
           after ? this.isAfter(spaceId, after) : undefined,
         ),
       )

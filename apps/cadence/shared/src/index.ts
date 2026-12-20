@@ -1,5 +1,6 @@
 export * from "./channel";
 export * from "./details";
+export * from "./folder";
 export * from "./media";
 export * from "./metrics";
 export * from "./notes";

@@ -1,4 +1,4 @@
-import { finishUploadSchema, notesSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, type Role, type Space, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
+import { finishUploadSchema, folderSchema, notesSchema, placeSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, type Role, type Space, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { answer, type McpUser } from "@foundry/mcp";
 import type { McpServer } from "@modelcontextprotocol/server";
@@ -120,11 +120,41 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "list_posts",
     {
       description:
-        "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) every post without a time, waiting or failed, and those posted since. `stages` keeps only some, such as `draft,ready`, out of draft (an idea, only its title is needed), ready (complete, without a time), scheduled, posted and aside (set aside, left out unless asked for). Each has its channels' status and live links.",
+        "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) every post without a time, waiting or failed, and those posted since. `stages` keeps only some, such as `draft,ready`, out of draft (an idea, only its title is needed), ready (complete, without a time), scheduled, posted and aside (set aside, left out unless asked for). `folder` keeps one folder's, or with `unsorted` those in none. Each has its channels' status and live links.",
       inputSchema: postQuerySchema.extend(inSpace),
       annotations: read,
     },
     ({ space, ...query }) => within(space, "viewer", ({ listPosts }, spaceId) => listPosts.execute(spaceId, query)),
+  );
+
+  server.registerTool(
+    "list_folders",
+    { description: "The folders that group a space's posts, such as a series, with how many posts each has. A post in none is unsorted.", inputSchema: z.object(inSpace), annotations: read },
+    ({ space }) => within(space, "viewer", ({ manageFolders }, spaceId) => manageFolders.list(spaceId)),
+  );
+
+  server.registerTool(
+    "create_folder",
+    { description: "Makes a folder to group posts in. move_to_folder then puts posts in it.", inputSchema: folderSchema.extend(inSpace) },
+    ({ space, name }) =>
+      within(space, "editor", async ({ manageFolders }, spaceId) => {
+        // Trimmed and checked, as the app does.
+        return manageFolders.create(spaceId, folderSchema.parse({ name }).name);
+      }),
+  );
+
+  server.registerTool(
+    "move_to_folder",
+    {
+      description: "Puts a post in a folder, from list_folders, or in none with null. Works after the post is out too.",
+      inputSchema: id.extend(placeSchema.shape),
+      annotations: { idempotentHint: true },
+    },
+    ({ space, id, folderId }) =>
+      within(space, "editor", async ({ manageFolders, getPost }, spaceId) => {
+        await manageFolders.place(spaceId, id, folderId);
+        return getPost.execute(spaceId, id);
+      }),
   );
 
   server.registerTool(

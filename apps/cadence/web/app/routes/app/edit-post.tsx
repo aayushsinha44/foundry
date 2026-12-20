@@ -19,14 +19,19 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   return { post, channels };
 }
 
-/** POST saves the post, PATCH sets it aside or brings it back, or tries its failed channels again, DELETE deletes it with its files. */
+/** POST saves the post, PATCH puts it in a folder, sets it aside or brings it back, or tries its failed channels again, DELETE deletes it with its files. */
 export async function clientAction({ request, params }: Route.ClientActionArgs) {
   const path = `${apiOf(params.spaceId)}/posts/${params.postId}`;
   const page = pathIn(params.spaceId, `/posts/${params.postId}`);
   const home = pathIn(params.spaceId, "/home");
 
   if (request.method === "PATCH") {
-    const state = (await request.formData()).get("state");
+    const form = await request.formData();
+    if (form.has("folderId")) {
+      const { error } = await change(`${path}/folder`, { method: "PUT", body: { folderId: form.get("folderId") || null } });
+      return { error };
+    }
+    const state = form.get("state");
     if (state === "aside" || state === "draft") {
       const { error } = await movePost(params.spaceId, params.postId, state);
       if (error) return { error };
