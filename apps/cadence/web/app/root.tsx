@@ -10,7 +10,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
-import { AgentsSkeleton, AuthSkeleton, BoardSkeleton, CalendarSkeleton, ChannelsSkeleton, LandingSkeleton, MetricsSkeleton, PostSkeleton, PostsSkeleton } from "./components/skeletons";
+import { AgentsSkeleton, AuthSkeleton, BoardSkeleton, CalendarSkeleton, ChannelsSkeleton, LandingSkeleton, MetricsSkeleton, NotesSkeleton, PostSkeleton, PostsSkeleton } from "./components/skeletons";
 import { APP_NAME } from "./lib/app-name";
 import { pageScript } from "./lib/page-script";
 import type { Route } from "./+types/root";
@@ -53,9 +53,10 @@ const on = {
   channels: "hidden [html[data-page=channels]_&]:block",
   posts: "hidden [html[data-page=posts]_&]:block",
   metrics: "hidden [html[data-page=metrics]_&]:block",
+  notes: "hidden [html[data-page=notes]_&]:block",
   agents: "hidden [html[data-page=agents]_&]:block",
   signedIn:
-    "hidden [html[data-page=home]_&]:block [html[data-page=calendar]_&]:block [html[data-page=board]_&]:block [html[data-page=channels]_&]:block [html[data-page=posts]_&]:block [html[data-page=metrics]_&]:block [html[data-page=agents]_&]:block [html[data-page=other]_&]:block",
+    "hidden [html[data-page=home]_&]:block [html[data-page=calendar]_&]:block [html[data-page=board]_&]:block [html[data-page=channels]_&]:block [html[data-page=posts]_&]:block [html[data-page=metrics]_&]:block [html[data-page=notes]_&]:block [html[data-page=agents]_&]:block [html[data-page=other]_&]:block",
 };
 
 /**
@@ -92,6 +93,9 @@ export function HydrateFallback() {
           </div>
           <div className={on.metrics}>
             <MetricsSkeleton />
+          </div>
+          <div className={on.notes}>
+            <NotesSkeleton />
           </div>
           <div className={on.agents}>
             <AgentsSkeleton />

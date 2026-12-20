@@ -1,0 +1,1 @@
+ALTER TABLE `posts` ADD `notes` text DEFAULT '' NOT NULL;

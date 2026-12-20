@@ -193,6 +193,20 @@ export function MetricsSkeleton() {
   );
 }
 
+/** A post's Notes tab: its tabs, then the page to write on. */
+export function NotesSkeleton() {
+  return (
+    <div className="mx-auto max-w-2xl">
+      <Loading>
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </Loading>
+    </div>
+  );
+}
+
 /** The landing page: its title, words and button, beside an example. */
 export function LandingSkeleton() {
   return (
@@ -230,7 +244,7 @@ export function pageOf(path: string) {
   const [, first = "", , inside] = path.split("/");
   if (first === "") return "landing";
   if (first === "sign-in" || first === "sign-up") return "auth";
-  if (first === "posts" && inside === "metrics") return "metrics";
+  if (first === "posts" && (inside === "metrics" || inside === "notes")) return inside;
   if (first === "home" || first === "calendar" || first === "board" || first === "channels" || first === "posts" || first === "agents") return first;
   return "other";
 }
@@ -244,5 +258,6 @@ export function SkeletonFor({ path }: { path: string }) {
   if (page === "agents") return <AgentsSkeleton />;
   if (page === "posts") return <PostSkeleton />;
   if (page === "metrics") return <MetricsSkeleton />;
+  if (page === "notes") return <NotesSkeleton />;
   return <PostsSkeleton />;
 }

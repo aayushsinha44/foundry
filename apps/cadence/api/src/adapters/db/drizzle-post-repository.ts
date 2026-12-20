@@ -6,7 +6,9 @@ import type { Db } from "./db";
 import { deleteMetrics } from "./delete-metrics";
 import { postMetrics, posts, postTargets } from "./schema";
 
-type PostRow = typeof posts.$inferSelect;
+/** Everything but the notes, which can be long and are read alone. */
+const { notes: _, ...columns } = getTableColumns(posts);
+type PostRow = Omit<typeof posts.$inferSelect, "notes">;
 
 /** The order the channels were chosen in: SQLite keeps rows in the order they were added. */
 const chosenOrder = sql`${postTargets}.rowid`;
@@ -38,7 +40,7 @@ export class DrizzlePostRepository implements PostRepository {
 
   async list(userId: string, { after, from, to, postedSince, stages, size }: PostQuery & { size: number }) {
     const rows = await this.db
-      .select()
+      .select(columns)
       .from(posts)
       .where(
         and(
@@ -95,7 +97,7 @@ export class DrizzlePostRepository implements PostRepository {
 
   async find(userId: string, id: string) {
     const [[row], targets] = await Promise.all([
-      this.db.select().from(posts).where(and(eq(posts.userId, userId), eq(posts.id, id))),
+      this.db.select(columns).from(posts).where(this.isOwn(userId, id)),
       selectTargets(this.db).where(eq(postTargets.postId, id)).orderBy(chosenOrder),
     ]);
     return row && toPost(row, targets);
@@ -114,6 +116,20 @@ export class DrizzlePostRepository implements PostRepository {
       ...targets.map((target) => this.db.insert(postTargets).values(target)),
     ]);
     return { targetIds: targets.map(({ id }) => id) };
+  }
+
+  async findNotes(userId: string, id: string) {
+    const [row] = await this.db.select({ notes: posts.notes }).from(posts).where(this.isOwn(userId, id));
+    return row?.notes;
+  }
+
+  async saveNotes(userId: string, id: string, notes: string) {
+    const saved = await this.db.update(posts).set({ notes }).where(this.isOwn(userId, id)).returning({ id: posts.id });
+    return saved.length > 0;
+  }
+
+  private isOwn(userId: string, id: string) {
+    return and(eq(posts.userId, userId), eq(posts.id, id));
   }
 
   async usesMedia(userId: string, mediaId: string) {

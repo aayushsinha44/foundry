@@ -1,16 +1,22 @@
 import { data, redirect } from "react-router";
 
-type Options = { method?: string; body?: object };
+/** `leaving` lets a small request finish after the page is gone. Browsers allow 64 KB for those. */
+type Options = { method?: string; body?: object; leaving?: boolean };
+
+const MAX_LEAVING_BYTES = 60_000;
 
 const fallback = "Something went wrong. Please try again.";
 
 /** Calls the API, as whoever the browser's cookie says. Sends a POST when there is a body. */
-export const callApi = (path: string, { method, body }: Options = {}) =>
-  fetch(path, {
+export function callApi(path: string, { method, body, leaving = false }: Options = {}) {
+  const json = body && JSON.stringify(body);
+  return fetch(path, {
     method: method ?? (body ? "POST" : "GET"),
     headers: { "Content-Type": "application/json" },
-    body: body && JSON.stringify(body),
+    body: json,
+    keepalive: leaving && new Blob([json ?? ""]).size < MAX_LEAVING_BYTES,
   });
+}
 
 export const messageFrom = async (response: Response) =>
   (await response.json<{ message?: string }>().catch(() => undefined))?.message ?? fallback;

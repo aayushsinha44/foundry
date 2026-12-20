@@ -74,6 +74,8 @@ test("an agent writes down an idea, finishes it later, and is told what is missi
   const idea = await agent<Post & { state: string }>("create_post", { title: "Rajma", when: { type: "draft" } });
   expect(idea.body).toMatchObject({ title: "Rajma", state: "draft", targets: [] });
   const { id } = idea.body;
+  expect((await agent("write_notes", { id, notes: "## Shots" })).body).toEqual({ notes: "## Shots" });
+  expect((await agent("get_notes", { id })).body).toEqual({ notes: "## Shots" });
 
   const early = await agent("reschedule_post", { id, when: { type: "ready" } });
   expect(early.error).toBe(true);

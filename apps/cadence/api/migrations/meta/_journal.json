@@ -64,6 +64,13 @@
       "when": 1797784061107,
       "tag": "0008_post_states",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797784332625,
+      "tag": "0009_notes",
+      "breakpoints": true
     }
   ]
 }

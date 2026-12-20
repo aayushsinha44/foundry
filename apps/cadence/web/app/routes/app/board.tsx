@@ -1,7 +1,7 @@
 import type { Channel, PostPage } from "@cadence/shared";
 import { Alert, buttonClass, redirectWithFlash } from "@foundry/ui";
 import { Plus } from "lucide-react";
-import { Link, type ShouldRevalidateFunction, useNavigation, useSearchParams } from "react-router";
+import { Link, Outlet, type ShouldRevalidateFunction, useNavigation, useSearchParams } from "react-router";
 import { BoardCard } from "../../components/board/board-card";
 import { StageTabs } from "../../components/board/stage-tabs";
 import { load } from "../../lib/api";
@@ -45,7 +45,7 @@ export default function Board({ loaderData: { posts, channels }, actionData }: R
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Board</h1>
-        <Link to="/posts/new" className={buttonClass()}>
+        <Link to={{ pathname: "/board/new", search: params.toString() }} preventScrollReset className={buttonClass()}>
           <Plus className="size-4" />
           New post
         </Link>
@@ -69,6 +69,7 @@ export default function Board({ loaderData: { posts, channels }, actionData }: R
           </section>
         ))}
       </div>
+      <Outlet />
     </div>
   );
 }

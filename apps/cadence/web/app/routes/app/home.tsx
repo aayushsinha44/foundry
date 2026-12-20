@@ -1,7 +1,7 @@
 import type { Channel, PostPage } from "@cadence/shared";
 import { buttonClass, ConfirmEmail, CursorPages, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
 import { CalendarClock, ListFilter, Plus } from "lucide-react";
-import { Link, useNavigation, useSearchParams } from "react-router";
+import { Link, Outlet, useNavigation, useSearchParams } from "react-router";
 import { StageFilter } from "../../components/posts/stage-filter";
 import { PostGrid } from "../../components/posts/post-tile";
 import { change, load } from "../../lib/api";
@@ -32,11 +32,12 @@ export async function clientAction() {
 
 export default function Home({ loaderData: { posts, next, channels }, actionData }: Route.ComponentProps) {
   const user = useUser();
-  const filtered = useSearchParams()[0].has("stages");
+  const [params] = useSearchParams();
+  const filtered = params.has("stages");
   const loading = useNavigation().state === "loading";
   const [firstName] = user.name.split(" ");
   const newPost = (
-    <Link to="/posts/new" className={buttonClass()}>
+    <Link to={{ pathname: "/home/new", search: params.toString() }} preventScrollReset className={buttonClass()}>
       <Plus className="size-4" />
       New post
     </Link>
@@ -75,10 +76,11 @@ export default function Home({ loaderData: { posts, next, channels }, actionData
         <EmptyState
           icon={<CalendarClock />}
           title="Create your first post"
-          text="Upload a video once, then choose whether it goes to YouTube, Instagram or both."
+          text="Start with a title, then add the video and choose whether it goes to YouTube, Instagram or both."
           action={newPost}
         />
       )}
+      <Outlet />
     </div>
   );
 }

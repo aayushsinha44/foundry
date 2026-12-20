@@ -18,6 +18,8 @@ export const posts = sqliteTable(
     publishAt: timestamp(),
     /** How far it is while it has no time. `ready` once it has one. */
     state: text({ enum: idleStates }).notNull().default("ready"),
+    /** The user's own, in Markdown. Never posted. */
+    notes: text().notNull().default(""),
     ...timestamps,
   },
   (table) => [

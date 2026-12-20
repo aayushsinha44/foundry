@@ -1,4 +1,4 @@
-import { finishUploadSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
+import { finishUploadSchema, notesSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { answer, type McpUser } from "@foundry/mcp";
 import type { McpServer } from "@modelcontextprotocol/server";
@@ -114,6 +114,28 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
   );
 
   server.registerTool(
+    "get_notes",
+    { description: "A post's notes, in Markdown: the idea, a script, a checklist. Only the person sees them, and they are never posted.", inputSchema: id, annotations: read },
+    ({ id }) => answer(async () => (await app()).postNotes.get(userId, id)),
+  );
+
+  server.registerTool(
+    "write_notes",
+    {
+      description:
+        "Replaces a post's notes, in Markdown, with headings, lists, checklists (`- [ ]`) and links. Read them with get_notes first, and keep what the person wrote unless asked not to. Works after the post is out too.",
+      inputSchema: id.extend(notesSchema.shape),
+      annotations: { idempotentHint: true },
+    },
+    ({ id, notes }) =>
+      answer(async () => {
+        const { postNotes } = await app();
+        await postNotes.save(userId, id, { notes });
+        return postNotes.get(userId, id);
+      }),
+  );
+
+  server.registerTool(
     "get_metrics",
     {
       description:
@@ -193,7 +215,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "create_post",
     {
       description:
-        "Makes a post. A draft needs only a title, for an idea to finish later. One that is `ready`, goes out now or has a time needs everything: a video, an answer about AI, and a channel with its settings. Its video is a file from finish_upload (`videoId`), or a video at a public https address (`videoUrl`, MP4 or MOV, up to 1 GB), which Cadence downloads: then give its length and size. A thumbnail is a JPEG, as `thumbnailId` from start_upload or as `thumbnailUrl`. `when` is a draft, ready, aside (set aside), now, or a time in 5-minute steps.",
+        "Makes a post. A draft needs only a title, for an idea to finish later: write_notes then adds what it is about. One that is `ready`, goes out now or has a time needs everything: a video, an answer about AI, and a channel with its settings. Its video is a file from finish_upload (`videoId`), or a video at a public https address (`videoUrl`, MP4 or MOV, up to 1 GB), which Cadence downloads: then give its length and size. A thumbnail is a JPEG, as `thumbnailId` from start_upload or as `thumbnailUrl`. `when` is a draft, ready, aside (set aside), now, or a time in 5-minute steps.",
       inputSchema: z.object({
         ...files,
         ...z.object(details).partial().shape,
