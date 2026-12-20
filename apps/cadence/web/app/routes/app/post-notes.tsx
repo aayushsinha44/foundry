@@ -5,20 +5,22 @@ import { PostHeader } from "../../components/posts/post-header";
 import { callApi, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { useAutosave } from "../../lib/use-autosave";
+import { apiOf } from "../../lib/space";
 import type { Route } from "./+types/post-notes";
 
 export const meta: Route.MetaFunction = ({ loaderData }) => titleOf(loaderData ? `Notes on ${loaderData.post.title}` : "Notes");
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const path = `/api/posts/${params.postId}`;
+  const api = apiOf(params.spaceId);
+  const path = `${api}/posts/${params.postId}`;
   const [post, { notes }] = await Promise.all([load<PostWithVideo>(path), load<Notes>(`${path}/notes`)]);
   return { post, notes };
 }
 
 /** A post's notes, saved as they are typed. They stay editable once it is out. */
-export default function PostNotes({ loaderData: { post, notes } }: Route.ComponentProps) {
+export default function PostNotes({ params: { spaceId }, loaderData: { post, notes } }: Route.ComponentProps) {
   const { state, change, retry } = useAutosave(async (value, leaving) => {
-    const response = await callApi(`/api/posts/${post.id}/notes`, { method: "PUT", body: { notes: value }, leaving });
+    const response = await callApi(`${apiOf(spaceId)}/posts/${post.id}/notes`, { method: "PUT", body: { notes: value }, leaving });
     return response.ok;
   });
 

@@ -5,10 +5,10 @@ import type { Reading } from "./metrics-source";
 export type PublishedTarget = { id: string; channelId: string; platform: PlatformId; externalId: string; linked: boolean };
 
 export interface MetricsRepository {
-  /** Where one of the user's posts is out. */
-  publishedOn(userId: string, postId: string): Promise<PublishedTarget[]>;
+  /** Where one of the space's posts is out. */
+  publishedOn(spaceId: string, postId: string): Promise<PublishedTarget[]>;
   /** Saves the totals as that day's, in place of any read earlier that day. */
   save(targetId: string, reading: Reading, readAt: Date): Promise<void>;
   /** The post's totals on each channel it is out on, day by day, oldest first. */
-  history(userId: string, postId: string): Promise<ChannelMetrics[]>;
+  history(spaceId: string, postId: string): Promise<ChannelMetrics[]>;
 }

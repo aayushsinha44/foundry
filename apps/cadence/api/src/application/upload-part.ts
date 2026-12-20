@@ -10,8 +10,8 @@ export class UploadPart {
     private store: MediaStore,
   ) {}
 
-  async execute(userId: string, id: string, partNumber: number, body: ArrayBuffer) {
-    const { key, uploadId } = await findUpload(this.media, userId, id);
+  async execute(spaceId: string, id: string, partNumber: number, body: ArrayBuffer) {
+    const { key, uploadId } = await findUpload(this.media, spaceId, id);
     if (body.byteLength === 0 || body.byteLength > PART_BYTES) throw new AppError("invalid", "This part is the wrong size.");
     return this.store.uploadPart(key, uploadId, partNumber, body);
   }

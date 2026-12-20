@@ -6,4 +6,5 @@ export * from "./notes";
 export * from "./platforms";
 export * from "./post";
 export * from "./schedule";
+export * from "./space";
 export * from "./stage";

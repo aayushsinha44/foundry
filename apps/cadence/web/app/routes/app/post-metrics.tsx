@@ -9,13 +9,15 @@ import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { reloadUnlessSearch } from "../../lib/reload-unless-search";
 import { formatTime } from "../../lib/when";
+import { apiOf } from "../../lib/space";
 import type { Route } from "./+types/post-metrics";
 
 export const meta: Route.MetaFunction = ({ loaderData }) => titleOf(loaderData ? `Metrics of ${loaderData.post.title}` : "Metrics");
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const path = `/api/posts/${params.postId}`;
-  const [post, channels, posted] = await Promise.all([load<PostWithVideo>(path), load<Channel[]>("/api/channels"), load<ChannelMetrics[]>(`${path}/metrics`)]);
+  const api = apiOf(params.spaceId);
+  const path = `${api}/posts/${params.postId}`;
+  const [post, channels, posted] = await Promise.all([load<PostWithVideo>(path), load<Channel[]>(`${api}/channels`), load<ChannelMetrics[]>(`${path}/metrics`)]);
   return { post, channels, posted };
 }
 
@@ -23,7 +25,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 export const shouldRevalidate = reloadUnlessSearch;
 
 /** Asks every platform the post is out on for its numbers now. Nothing else on this page reaches a platform. */
-export const clientAction = ({ params }: Route.ClientActionArgs) => change(`/api/posts/${params.postId}/metrics`, { method: "POST" });
+export const clientAction = ({ params }: Route.ClientActionArgs) => change(`${apiOf(params.spaceId)}/posts/${params.postId}/metrics`, { method: "POST" });
 
 /** How a post does, a channel at a time, as it was last read. */
 export default function PostMetrics({ loaderData: { post, channels, posted }, actionData }: Route.ComponentProps) {

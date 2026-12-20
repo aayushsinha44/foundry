@@ -1,5 +1,6 @@
 import type { NewUpload, UploadedPart, VideoInfo } from "@cadence/shared";
 import { callApi, change, messageFrom } from "./api";
+import { apiOf } from "./space";
 
 type Progress = (ratio: number) => void;
 
@@ -22,8 +23,8 @@ function sendPart(url: string, part: Blob, onProgress: Progress) {
  * Uploads a file in parts, reporting progress from 0 to 1, and returns its id.
  * A video also needs what the browser measured about it.
  */
-export async function upload(file: Blob, upload: NewUpload, video: VideoInfo | undefined, onProgress: Progress) {
-  const started = await change<{ id: string; partBytes: number }>("/api/media", { body: upload });
+export async function upload(spaceId: string, file: Blob, upload: NewUpload, video: VideoInfo | undefined, onProgress: Progress) {
+  const started = await change<{ id: string; partBytes: number }>(`${apiOf(spaceId)}/media`, { body: upload });
   if (!started.data) throw new Error(started.error);
   const { id, partBytes } = started.data;
 
@@ -31,13 +32,13 @@ export async function upload(file: Blob, upload: NewUpload, video: VideoInfo | u
   for (let start = 0; start < file.size; start += partBytes) {
     const part = file.slice(start, start + partBytes);
     const partNumber = parts.length + 1;
-    parts.push(await sendPart(`/api/media/${id}/parts/${partNumber}`, part, (sent) => onProgress((start + sent) / file.size)));
+    parts.push(await sendPart(`${apiOf(spaceId)}/media/${id}/parts/${partNumber}`, part, (sent) => onProgress((start + sent) / file.size)));
   }
 
-  const finished = await callApi(`/api/media/${id}/finish`, { body: { parts, video } });
+  const finished = await callApi(`${apiOf(spaceId)}/media/${id}/finish`, { body: { parts, video } });
   if (!finished.ok) throw new Error(await messageFrom(finished));
   return id;
 }
 
 /** Throws away a file that was replaced before the post was saved. */
-export const discard = (id: string) => void callApi(`/api/media/${id}`, { method: "DELETE" });
+export const discard = (spaceId: string, id: string) => void callApi(`${apiOf(spaceId)}/media/${id}`, { method: "DELETE" });

@@ -5,10 +5,11 @@ import { Link, useRouteLoaderData } from "react-router";
 import { PostTile } from "../../components/posts/post-tile";
 import { dayKey } from "../../lib/calendar";
 import { postsByDay } from "../../lib/posts-by-day";
+import { pathIn } from "../../lib/space";
 import type { Route } from "./+types/calendar-day";
 
 /** One day's posts, over the calendar, with a way to make a post for it. Its data is the calendar's. */
-export default function CalendarDay({ params: { day } }: Route.ComponentProps) {
+export default function CalendarDay({ params: { spaceId, day } }: Route.ComponentProps) {
   const { posts, channels } = useRouteLoaderData("calendar") as { posts: Post[]; channels: Channel[] };
   const shown = postsByDay(posts).get(day) ?? [];
   const date = new Date(`${day}T12:00`);
@@ -30,7 +31,7 @@ export default function CalendarDay({ params: { day } }: Route.ComponentProps) {
         </ul>
       )}
       {canSchedule && (
-        <Link to={`/posts/new?day=${day}`} className={`${buttonClass()} w-full`}>
+        <Link to={pathIn(spaceId, `/posts/new?day=${day}`)} className={`${buttonClass()} w-full`}>
           <Plus className="size-4" />
           New post for this day
         </Link>

@@ -4,14 +4,16 @@ import { viewsOf } from "../../lib/metrics";
 import { whenOf } from "../../lib/stage";
 import { PostThumbnail } from "./post-thumbnail";
 import { TargetBadge } from "./target-status";
+import { useSpacePath } from "../../lib/space";
 
 /** A post as an upright tile, as Shorts and Reels are: its thumbnail, each channel's status on it, and its title. */
 export function PostTile({ post, channels }: { post: Post; channels: Channel[] }) {
+  const path = useSpacePath();
   const nameOf = (id: string) => channels.find((channel) => channel.id === id)?.name;
   const views = viewsOf(post);
 
   return (
-    <Link to={`/posts/${post.id}`} className="group block min-w-0 space-y-1.5 rounded-lg focus-visible:outline-2 focus-visible:outline-brand">
+    <Link to={path(`/posts/${post.id}`)} className="group block min-w-0 space-y-1.5 rounded-lg focus-visible:outline-2 focus-visible:outline-brand">
       <div className="relative aspect-[9/16] overflow-hidden rounded-lg bg-subtle">
         <PostThumbnail post={post} />
         <span className="absolute inset-x-1.5 bottom-1.5 flex flex-wrap gap-1">

@@ -2,13 +2,15 @@ import { isLocked, type Post } from "@cadence/shared";
 import { BackLink, ConfirmButton, SubmitButton } from "@foundry/ui";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { Form, NavLink } from "react-router";
+import { useSpacePath } from "../../lib/space";
 
 /** The top of a post's pages: its title, deleting it, and its tabs. Metrics come once it is out somewhere. */
 export function PostHeader({ post }: { post: Post }) {
-  const page = `/posts/${post.id}`;
+  const path = useSpacePath();
+  const page = path(`/posts/${post.id}`);
   return (
     <>
-      <BackLink to="/home" label="Back to posts" />
+      <BackLink to={path("/home")} label="Back to posts" />
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{post.title}</h1>

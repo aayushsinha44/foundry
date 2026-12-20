@@ -27,6 +27,9 @@ export default function Privacy() {
             browser, so that you stay signed in and can be signed out.
           </li>
           <li>
+            <strong>Your spaces:</strong> their names, and who is in them. Everything below belongs to a space.
+          </li>
+          <li>
             <strong>What you schedule:</strong> the videos you upload, with their titles, captions, tags
             and times, and the notes you write about them, which are never posted.
           </li>
@@ -56,7 +59,7 @@ export default function Privacy() {
         <p>
           There are no ads, no analytics and no tracking. Nothing is sold. The only cookie is the one
           that keeps you signed in, plus short-lived ones that show a message after you save
-          something, and that tie your answer to an agent's request to your browser. Your choice of light or dark mode stays in your browser.
+          something, and that tie your answer to an agent's request to your browser. Your choice of light or dark mode, and the space you opened last, stay in your browser.
         </p>
       </LegalSection>
       <LegalSection title="Who else sees it">
@@ -108,7 +111,7 @@ export default function Privacy() {
       <LegalSection title="How long it is kept, and deleting it">
         <p>
           Your account and what you scheduled are kept until you ask for them to be deleted. A post's
-          statistics are deleted with the post. Unlinking a channel deletes its tokens at once, and keeps its
+          statistics are deleted with the post, and deleting a space deletes everything in it at once. Unlinking a channel deletes its tokens at once, and keeps its
           name and id only while a post went out to it. A video is
           deleted from storage once it is posted to every channel it was for, and only its thumbnail
           is kept. The owner may delete any

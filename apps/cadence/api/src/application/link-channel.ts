@@ -11,7 +11,7 @@ export class LinkChannel {
     private cipher: TokenCipher,
   ) {}
 
-  async execute(userId: string, platform: PlatformId, code: string, redirectUri: string) {
+  async execute(spaceId: string, platform: PlatformId, code: string, redirectUri: string) {
     const accounts = await this.providers[platform].link(code, redirectUri);
     return Promise.all(
       accounts.map(async (account) => {
@@ -19,7 +19,7 @@ export class LinkChannel {
           this.cipher.encrypt(account.accessToken),
           account.refreshToken ? this.cipher.encrypt(account.refreshToken) : null,
         ]);
-        return this.channels.save(userId, platform, { ...account, accessToken, refreshToken });
+        return this.channels.save(spaceId, platform, { ...account, accessToken, refreshToken });
       }),
     );
   }

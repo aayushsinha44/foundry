@@ -7,23 +7,26 @@ import { load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { addMonths, monthKey, monthOf, weeksOf } from "../../lib/calendar";
 import { postsByDay } from "../../lib/posts-by-day";
+import { apiOf } from "../../lib/space";
 import type { Route } from "./+types/calendar";
 
 export const meta: Route.MetaFunction = () => titleOf("Calendar");
 
 /** The posts that go out in the weeks shown, which start before the month and can end after it. */
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+export async function clientLoader({ request, params }: Route.ClientLoaderArgs) {
+  const api = apiOf(params.spaceId);
   const days = weeksOf(monthOf(new URL(request.url).searchParams.get("month")));
   const end = new Date(days.at(-1)!);
   end.setDate(end.getDate() + 1);
   const range = new URLSearchParams({ from: days[0]!.toISOString(), to: end.toISOString() });
-  const [{ posts }, channels] = await Promise.all([load<PostPage>(`/api/posts?${range}`), load<Channel[]>("/api/channels")]);
+  const [{ posts }, channels] = await Promise.all([load<PostPage>(`${api}/posts?${range}`), load<Channel[]>(`${api}/channels`)]);
   return { posts, channels };
 }
 
 /** A day's pop-up takes its posts from here, so opening one loads nothing. A new month or a change loads again. */
-export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl, formMethod }) =>
-  formMethod !== undefined || currentUrl.searchParams.get("month") !== nextUrl.searchParams.get("month");
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl, currentParams, nextParams, formMethod }) =>
+  formMethod !== undefined ||
+  currentParams.spaceId !== nextParams.spaceId || currentUrl.searchParams.get("month") !== nextUrl.searchParams.get("month");
 
 /** What went out and what is going out, by day. A day opens its posts over the month. Drafts have no day. */
 export default function Calendar({ loaderData: { posts } }: Route.ComponentProps) {

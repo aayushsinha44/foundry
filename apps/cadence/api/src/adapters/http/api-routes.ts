@@ -3,11 +3,10 @@ import { type Context, Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { createContainer } from "../../container";
 import type { AppEnv } from "./app-env";
-import { channelRoutes } from "./channel-routes";
-import { mediaRoutes } from "./media-routes";
-import { postRoutes } from "./post-routes";
+import { linkRoutes } from "./link-routes";
 import { publicRoutes } from "./public-routes";
 import { requireUser } from "./require-user";
+import { spaceRoutes } from "./space-routes";
 
 /** The signed-in user, for the MCP routes, which do not know Cadence's context. */
 const userIdOf = (c: Context) => (c as Context<AppEnv>).var.user.id;
@@ -26,6 +25,5 @@ export const apiRoutes = new Hono<AppEnv>()
   // The /authorize page asks here before an agent gets into the user's account.
   .route("/oauth/authorize", consentRoutes(userIdOf))
   .route("/agents", agentRoutes(userIdOf))
-  .route("/channels", channelRoutes)
-  .route("/media", mediaRoutes)
-  .route("/posts", postRoutes);
+  .route("/channels", linkRoutes)
+  .route("/spaces", spaceRoutes);

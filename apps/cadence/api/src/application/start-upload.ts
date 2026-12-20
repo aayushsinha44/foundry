@@ -9,11 +9,11 @@ export class StartUpload {
     private store: MediaStore,
   ) {}
 
-  async execute(userId: string, upload: NewUpload) {
+  async execute(spaceId: string, upload: NewUpload) {
     const id = crypto.randomUUID();
-    const key = `${userId}/${id}`;
+    const key = `${spaceId}/${id}`;
     const uploadId = await this.store.startUpload(key, upload.contentType);
-    await this.media.create({ ...upload, id, userId, key, uploadId });
+    await this.media.create({ ...upload, id, spaceId, key, uploadId });
     return { id, partBytes: PART_BYTES };
   }
 }

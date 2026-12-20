@@ -4,17 +4,18 @@ import { useSearchParams } from "react-router";
 import { PlatformChannels } from "../../components/channels/platform-channels";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
+import { apiOf, pathIn } from "../../lib/space";
 import type { Route } from "./+types/channels";
 
 export const meta: Route.MetaFunction = () => titleOf("Channels");
 
-export const clientLoader = () => load<Channel[]>("/api/channels");
+export const clientLoader = ({ params }: Route.ClientLoaderArgs) => load<Channel[]>(`${apiOf(params.spaceId)}/channels`);
 
 /** DELETE unlinks a channel. */
-export async function clientAction({ request }: Route.ClientActionArgs) {
+export async function clientAction({ request, params }: Route.ClientActionArgs) {
   const form = await request.formData();
-  const { error } = await change(`/api/channels/${form.get("channelId")}`, { method: "DELETE" });
-  return error ? { error } : redirectWithFlash("/channels", "🔌", `${form.get("name")} is unlinked`);
+  const { error } = await change(`${apiOf(params.spaceId)}/channels/${form.get("channelId")}`, { method: "DELETE" });
+  return error ? { error } : redirectWithFlash(pathIn(params.spaceId, "/channels"), "🔌", `${form.get("name")} is unlinked`);
 }
 
 /** The accounts posts can go to, a platform at a time. */

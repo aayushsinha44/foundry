@@ -26,5 +26,5 @@ export const publicRoutes = new Hono<AppEnv>()
     const file = (await uploadLinks.verify(id, partNumber, expires, signature)) ? await media.findById(id) : undefined;
     if (!file?.uploadId) return gone(c);
     // The part is the owner's, as the browser would send it, and is checked the same way.
-    return c.json(await uploadPart.execute(file.userId, id, partNumber, await c.req.arrayBuffer()));
+    return c.json(await uploadPart.execute(file.spaceId, id, partNumber, await c.req.arrayBuffer()));
   });

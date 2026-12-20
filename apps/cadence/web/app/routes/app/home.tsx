@@ -8,17 +8,18 @@ import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
 import { useUser } from "../../lib/user";
+import { apiOf, useSpacePath } from "../../lib/space";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => titleOf("Your posts");
 
 /** A page of posts, newest first. `?after=` is the last post of the page before, and `?stages=` keeps only some. */
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const params = new URL(request.url).searchParams;
-  const query = new URLSearchParams([...params].filter(([name]) => name === "after" || name === "stages"));
+export async function clientLoader({ request, params }: Route.ClientLoaderArgs) {
+  const api = apiOf(params.spaceId);
+  const query = new URLSearchParams([...new URL(request.url).searchParams].filter(([name]) => name === "after" || name === "stages"));
   const [page, channels] = await Promise.all([
-    load<PostPage>(`/api/posts?${query}`),
-    load<Channel[]>("/api/channels"),
+    load<PostPage>(`${api}/posts?${query}`),
+    load<Channel[]>(`${api}/channels`),
   ]);
   return { ...page, channels };
 }
@@ -32,12 +33,13 @@ export async function clientAction() {
 
 export default function Home({ loaderData: { posts, next, channels }, actionData }: Route.ComponentProps) {
   const user = useUser();
+  const path = useSpacePath();
   const [params] = useSearchParams();
   const filtered = params.has("stages");
   const loading = useNavigation().state === "loading";
   const [firstName] = user.name.split(" ");
   const newPost = (
-    <Link to={{ pathname: "/home/new", search: params.toString() }} preventScrollReset className={buttonClass()}>
+    <Link to={{ pathname: path("/home/new"), search: params.toString() }} preventScrollReset className={buttonClass()}>
       <Plus className="size-4" />
       New post
     </Link>
@@ -67,7 +69,7 @@ export default function Home({ loaderData: { posts, next, channels }, actionData
           title="No posts here"
           text="None of your posts match this filter."
           action={
-            <Link to="/home" className={buttonClass({ variant: "secondary" })}>
+            <Link to={path("/home")} className={buttonClass({ variant: "secondary" })}>
               Show all posts
             </Link>
           }

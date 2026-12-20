@@ -105,11 +105,10 @@ test("refreshing reads every channel's metrics, and a second time that day repla
 
 test("each day is kept, and posts show the latest views", async () => {
   const id = await published();
-  const userId = (await client.db.prepare("SELECT user_id FROM posts").first<string>("user_id"))!;
   platformsAnswer("100");
-  await app.refreshMetrics.execute(userId, id, new Date("2026-12-01T03:30:00Z"));
+  await app.refreshMetrics.execute(as.space, id, new Date("2026-12-01T03:30:00Z"));
   platformsAnswer("180");
-  await app.refreshMetrics.execute(userId, id, new Date("2026-12-02T03:30:00Z"));
+  await app.refreshMetrics.execute(as.space, id, new Date("2026-12-02T03:30:00Z"));
 
   expect((await metricsOf(id))[0]!.days.map(({ day, metrics }) => [day, metrics.views])).toEqual([["2026-12-01", 100], ["2026-12-02", 180]]);
   const { posts } = await (await as("/api/posts")).json<{ posts: Post[] }>();

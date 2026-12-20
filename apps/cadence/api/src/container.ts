@@ -9,6 +9,7 @@ import { DrizzleChannelRepository } from "./adapters/db/drizzle-channel-reposito
 import { DrizzleMediaRepository } from "./adapters/db/drizzle-media-repository";
 import { DrizzleMetricsRepository } from "./adapters/db/drizzle-metrics-repository";
 import { DrizzlePostRepository } from "./adapters/db/drizzle-post-repository";
+import { DrizzleSpaceRepository } from "./adapters/db/drizzle-space-repository";
 import { DrizzleTargetRepository } from "./adapters/db/drizzle-target-repository";
 import { channelRevokedEmail } from "./adapters/email/channel-revoked";
 import { welcomeEmail } from "./adapters/email/welcome";
@@ -24,11 +25,13 @@ import { AccessTokens } from "./application/access-tokens";
 import { CheckChannels } from "./application/check-channels";
 import { DeleteMedia } from "./application/delete-media";
 import { DeletePost } from "./application/delete-post";
+import { DeleteSpace } from "./application/delete-space";
 import { FinishUpload } from "./application/finish-upload";
 import { GetPost } from "./application/get-post";
 import { ImportMedia } from "./application/import-media";
 import { LinkChannel } from "./application/link-channel";
 import { ListPosts } from "./application/list-posts";
+import { ListSpaces } from "./application/list-spaces";
 import { EnqueueDue } from "./application/enqueue-due";
 import { GetMetrics } from "./application/get-metrics";
 import { PostNotes } from "./application/post-notes";
@@ -50,6 +53,7 @@ export async function createContainer(env: Env, origin: string) {
   const db = createDb(env.DB);
   const media = new DrizzleMediaRepository(db);
   const posts = new DrizzlePostRepository(db);
+  const spaces = new DrizzleSpaceRepository(db);
   const store = new R2MediaStore(env.MEDIA);
   const deleteMedia = new DeleteMedia(media, store, posts);
   const channels = new DrizzleChannelRepository(db);
@@ -68,7 +72,7 @@ export async function createContainer(env: Env, origin: string) {
   const mediaLinks = new HmacMediaLinks(tokenKey, env.APP_URL);
   const uploadLinks = new HmacUploadLinks(tokenKey, env.APP_URL);
   const tokens = new AccessTokens(providers, channels, cipher, async (channel) => {
-    const email = await channelRevokedEmail({ appUrl: env.APP_URL, channel: channel.name, platform: platforms[channel.platform].name });
+    const email = await channelRevokedEmail({ appUrl: env.APP_URL, spaceId: channel.spaceId, channel: channel.name, platform: platforms[channel.platform].name });
     await emails.send(channel.ownerEmail, email).catch(console.error);
   });
   const startUpload = new StartUpload(media, store);
@@ -114,6 +118,9 @@ export async function createContainer(env: Env, origin: string) {
     importMedia: new ImportMedia(startUpload, uploadPart, finishUpload),
     postNotes: new PostNotes(posts),
     retryPost: new RetryPost(posts, media, queue),
+    spaces,
+    listSpaces: new ListSpaces(spaces),
+    deleteSpace: new DeleteSpace(spaces, media, store),
     savePost: new SavePost(posts, media, deleteMedia, channels, queue),
     startUpload,
     uploadPart,

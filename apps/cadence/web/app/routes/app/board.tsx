@@ -9,6 +9,7 @@ import { titleOf } from "../../lib/app-name";
 import { movePost } from "../../lib/move-post";
 import { reloadUnlessSearch } from "../../lib/reload-unless-search";
 import { boardColumns, postsByStage } from "../../lib/stage";
+import { apiOf, pathIn, useSpacePath } from "../../lib/space";
 import type { Route } from "./+types/board";
 
 export const meta: Route.MetaFunction = () => titleOf("Board");
@@ -17,18 +18,19 @@ export const meta: Route.MetaFunction = () => titleOf("Board");
 const POSTED_DAYS = 7;
 
 /** Every post that is ready or still to go out, and those posted lately. */
-export async function clientLoader() {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  const api = apiOf(params.spaceId);
   const since = new Date();
   since.setDate(since.getDate() - POSTED_DAYS);
   const query = new URLSearchParams({ postedSince: since.toISOString(), stages: boardColumns.map(({ id }) => id).join(",") });
-  const [{ posts }, channels] = await Promise.all([load<PostPage>(`/api/posts?${query}`), load<Channel[]>("/api/channels")]);
+  const [{ posts }, channels] = await Promise.all([load<PostPage>(`${api}/posts?${query}`), load<Channel[]>(`${api}/channels`)]);
   return { posts, channels };
 }
 
 /** PATCH takes a post off its schedule and keeps it ready, as long as it has not started going out. */
-export async function clientAction({ request }: Route.ClientActionArgs) {
-  const { error } = await movePost(String((await request.formData()).get("postId")), "ready");
-  return error ? { error } : redirectWithFlash(`/board${new URL(request.url).search}`, "📝", "It is ready, without a time");
+export async function clientAction({ request, params }: Route.ClientActionArgs) {
+  const { error } = await movePost(params.spaceId, String((await request.formData()).get("postId")), "ready");
+  return error ? { error } : redirectWithFlash(pathIn(params.spaceId, `/board${new URL(request.url).search}`), "📝", "It is ready, without a time");
 }
 
 /** Choosing a column on a narrow screen loads nothing. */
@@ -36,6 +38,7 @@ export const shouldRevalidate = reloadUnlessSearch;
 
 /** Posts by how far they got, a column for each stage. */
 export default function Board({ loaderData: { posts, channels }, actionData }: Route.ComponentProps) {
+  const path = useSpacePath();
   const [params] = useSearchParams();
   const loading = useNavigation().state === "loading";
   const shown = boardColumns.find(({ id }) => id === params.get("stage"))?.id ?? "ready";
@@ -45,7 +48,7 @@ export default function Board({ loaderData: { posts, channels }, actionData }: R
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Board</h1>
-        <Link to={{ pathname: "/board/new", search: params.toString() }} preventScrollReset className={buttonClass()}>
+        <Link to={{ pathname: path("/board/new"), search: params.toString() }} preventScrollReset className={buttonClass()}>
           <Plus className="size-4" />
           New post
         </Link>

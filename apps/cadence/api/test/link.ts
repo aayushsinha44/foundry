@@ -21,7 +21,7 @@ export function fakePlatform(answers: Answers) {
 
 /** Leaves for the platform, and comes back with a code, as the browser would. */
 export async function link(as: As, platform: "youtube" | "instagram", answers: Answers, query?: Record<string, string>) {
-  const start = await as(`/api/channels/${platform}/connect`);
+  const start = await as(`/api/channels/${platform}/connect?space=${as.space}`);
   const state = new URL(start.headers.get("location")!).searchParams.get("state")!;
   fakePlatform(answers);
   try {

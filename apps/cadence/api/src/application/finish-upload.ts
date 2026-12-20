@@ -11,8 +11,8 @@ export class FinishUpload {
     private store: MediaStore,
   ) {}
 
-  async execute(userId: string, id: string, { parts, video }: { parts: UploadedPart[]; video?: VideoInfo }) {
-    const upload = await findUpload(this.media, userId, id);
+  async execute(spaceId: string, id: string, { parts, video }: { parts: UploadedPart[]; video?: VideoInfo }) {
+    const upload = await findUpload(this.media, spaceId, id);
     if (upload.kind === "video" && !video) throw new AppError("invalid", "The video's length and size are missing.");
 
     const size = await this.store.finishUpload(upload.key, upload.uploadId, parts);

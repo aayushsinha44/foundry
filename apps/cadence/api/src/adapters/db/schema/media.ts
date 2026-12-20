@@ -6,7 +6,7 @@ export const media = sqliteTable(
   "media",
   {
     id: text().primaryKey(),
-    userId: text().notNull(),
+    spaceId: text().notNull(),
     kind: text({ enum: ["video", "image"] }).notNull(),
     key: text().notNull().unique(),
     contentType: text().notNull(),
@@ -18,5 +18,5 @@ export const media = sqliteTable(
     height: integer(),
     ...timestamps,
   },
-  (table) => [index("media_user_id").on(table.userId)],
+  (table) => [index("media_space_id").on(table.spaceId)],
 );
