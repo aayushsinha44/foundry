@@ -1,20 +1,23 @@
+import { idleStates } from "@cadence/shared";
 import { timestamp, timestamps } from "@foundry/auth";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-/** One video with what is said about it. Each platform it goes to is a row in `post_targets`. */
+/** One video with what is said about it, from an idea on: a draft may have neither video nor answers. Each platform it goes to is a row in `post_targets`. */
 export const posts = sqliteTable(
   "posts",
   {
     id: text().primaryKey(),
     userId: text().notNull(),
-    videoId: text().notNull(),
+    videoId: text(),
     thumbnailId: text(),
     title: text().notNull(),
     description: text().notNull(),
     tags: text({ mode: "json" }).$type<string[]>().notNull(),
-    madeWithAi: integer({ mode: "boolean" }).notNull(),
-    /** When it goes out. Null for a draft. */
+    madeWithAi: integer({ mode: "boolean" }),
+    /** When it goes out. Null until it has a time. */
     publishAt: timestamp(),
+    /** How far it is while it has no time. `ready` once it has one. */
+    state: text({ enum: idleStates }).notNull().default("ready"),
     ...timestamps,
   },
   (table) => [

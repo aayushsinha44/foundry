@@ -6,7 +6,8 @@ export type DueTarget = Target & {
   postId: string;
   attempts: number;
   containerId: string | null;
-  post: Pick<PostInput, "title" | "description" | "tags" | "madeWithAi" | "videoId" | "thumbnailId">;
+  /** Complete, as only a finished post gets a time. */
+  post: Pick<PostInput, "title" | "description" | "tags" | "thumbnailId"> & { madeWithAi: boolean; videoId: string };
 };
 
 export type TargetChanges = Partial<{

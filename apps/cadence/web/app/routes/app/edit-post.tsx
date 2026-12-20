@@ -6,6 +6,7 @@ import { PostHeader } from "../../components/posts/post-header";
 import { PostOutcome } from "../../components/posts/post-outcome";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
+import { movePost } from "../../lib/move-post";
 import { readPost } from "../../lib/post-form";
 import type { Route } from "./+types/edit-post";
 
@@ -16,11 +17,17 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   return { post, channels };
 }
 
-/** POST saves the post, PATCH tries its failed channels again, DELETE deletes it with its files. */
+/** POST saves the post, PATCH sets it aside or brings it back, or tries its failed channels again, DELETE deletes it with its files. */
 export async function clientAction({ request, params }: Route.ClientActionArgs) {
   const path = `/api/posts/${params.postId}`;
 
   if (request.method === "PATCH") {
+    const state = (await request.formData()).get("state");
+    if (state === "aside" || state === "draft") {
+      const { error } = await movePost(params.postId, state);
+      if (error) return { error };
+      return state === "aside" ? redirectWithFlash("/home", "📦", "Set aside, for later") : redirectWithFlash(`/posts/${params.postId}`, "📝", "It is a draft again");
+    }
     const { error } = await change(`${path}/retry`, { body: {} });
     return error ? { error } : redirectWithFlash(path.replace("/api", ""), "🔁", "It goes out again within a minute");
   }

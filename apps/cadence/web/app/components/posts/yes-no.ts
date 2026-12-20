@@ -4,4 +4,4 @@ export const yesNo = [
   { value: "no", label: "No" },
 ] as const;
 
-export const answerOf = (value: boolean | undefined) => (value === undefined ? undefined : value ? "yes" : "no");
+export const answerOf = (value: boolean | null | undefined) => (value === null || value === undefined ? undefined : value ? "yes" : "no");

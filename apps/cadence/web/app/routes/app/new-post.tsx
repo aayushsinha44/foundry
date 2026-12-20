@@ -1,7 +1,6 @@
 import type { Channel } from "@cadence/shared";
-import { BackLink, buttonClass, EmptyState, redirectWithFlash } from "@foundry/ui";
-import { Radio } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { BackLink, redirectWithFlash } from "@foundry/ui";
+import { useSearchParams } from "react-router";
 import { PostForm } from "../../components/posts/post-form";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
@@ -29,22 +28,9 @@ export default function NewPost({ loaderData: channels, actionData }: Route.Comp
       <div className="space-y-3">
         <BackLink to="/home" label="Back to posts" />
         <h1 className="text-2xl font-semibold tracking-tight">New post</h1>
-        <p className="text-muted">Upload the video once, then choose where it goes.</p>
+        <p className="text-muted">Start with just a title and finish it later, or fill in everything now.</p>
       </div>
-      {channels.length > 0 ? (
-        <PostForm channels={channels} scheduleAt={day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? timeOnDay(day) : undefined} error={actionData?.error} />
-      ) : (
-        <EmptyState
-          icon={<Radio />}
-          title="Link a channel first"
-          text="A post goes to the YouTube channels and Instagram accounts you link."
-          action={
-            <Link to="/channels" className={buttonClass()}>
-              Go to channels
-            </Link>
-          }
-        />
-      )}
+      <PostForm channels={channels} scheduleAt={day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? timeOnDay(day) : undefined} error={actionData?.error} />
     </div>
   );
 }

@@ -33,25 +33,47 @@ test("a post goes to the channels chosen, each with its platform's settings", as
   expect(await (await asha("/api/posts")).json()).toMatchObject({ posts: [{ id, title: "Morning routine" }], next: null });
 });
 
-test("a post needs a channel, and answers about AI and, for YouTube, kids", async () => {
+test("a post that is ready needs a video, a channel, and answers about AI and, for YouTube, kids", async () => {
   const ravi = await client.signUp("Ravi");
   const [yt] = targetsOf(await linkBoth(ravi));
-  const post = { ...details, videoId: await upload(ravi, "video"), thumbnailId: null, targets: [yt] };
+  const post = { ...details, when: { type: "ready" }, videoId: await upload(ravi, "video"), thumbnailId: null, targets: [yt] };
+  const messageFor = async (changes: object) => (await (await ravi("/api/posts", { body: { ...post, ...changes } })).json<{ message: string }>()).message;
 
-  const noChannel = await ravi("/api/posts", { body: { ...post, targets: [] } });
-  const noAi = await ravi("/api/posts", { body: { ...post, madeWithAi: undefined } });
-  const noKids = await ravi("/api/posts", { body: { ...post, targets: [{ ...yt, settings: { ...youtube, madeForKids: undefined } }] } });
+  expect(await messageFor({ targets: [] })).toBe("It still needs a channel.");
+  expect(await messageFor({ madeWithAi: null })).toBe("It still needs an answer about AI.");
+  expect(await messageFor({ targets: [{ ...yt, settings: { ...youtube, madeForKids: null } }] })).toBe("It still needs an answer about kids.");
+  expect(await messageFor({ videoId: null, madeWithAi: null, targets: [] })).toBe("It still needs a video that has finished uploading, an answer about AI, and a channel.");
+  // Going out needs the same.
+  expect(await messageFor({ videoId: null, when: { type: "now" } })).toBe("It still needs a video that has finished uploading.");
+});
 
-  expect(await noChannel.json()).toEqual({ message: "Choose at least one channel" });
-  expect(await noAi.json()).toEqual({ message: "Say whether the video was made or changed with AI" });
-  expect(await noKids.json()).toEqual({ message: "Say whether the video is made for kids" });
+test("a draft needs only a title, is finished later, and can be set aside and brought back", async () => {
+  const tara = await client.signUp("Tara");
+  const targets = targetsOf(await linkBoth(tara));
+  const listed = async (stages = "") => (await (await tara(`/api/posts${stages && `?stages=${stages}`}`)).json<{ posts: { id: string }[] }>()).posts.map(({ id }) => id);
+
+  expect((await tara("/api/posts", { body: { title: "", when: { type: "draft" } } })).status).toBe(400);
+  const { id } = await (await tara("/api/posts", { body: { title: "An idea", when: { type: "draft" } } })).json<{ id: string }>();
+  const idea = { title: "An idea", description: "", tags: [], videoId: null, madeWithAi: null, targets: [], state: "draft", publishAt: null, video: null };
+  expect(await (await tara(`/api/posts/${id}`)).json()).toMatchObject(idea);
+
+  const put = (body: object) => tara(`/api/posts/${id}`, { method: "PUT", body });
+  expect((await put({ title: "An idea", when: { type: "aside" } })).status).toBe(200);
+  expect(await listed()).toEqual([]);
+  expect(await listed("aside")).toEqual([id]);
+
+  expect((await put({ title: "An idea", when: { type: "ready" } })).status).toBe(400);
+  expect((await put({ ...details, when: { type: "ready" }, videoId: await upload(tara, "video"), targets })).status).toBe(200);
+  expect(await listed("ready")).toEqual([id]);
+  expect(await listed("draft")).toEqual([]);
+  expect(await listed()).toEqual([id]);
 });
 
 test("a caption over Instagram's limits is refused, even when it comes from the tags", async () => {
   const meera = await client.signUp("Meera");
   const [, ig] = targetsOf(await linkBoth(meera));
   const tags = Array.from({ length: 31 }, (_, i) => `tag${i}`);
-  const post = { ...details, tags, videoId: await upload(meera, "video"), thumbnailId: null, targets: [ig] };
+  const post = { ...details, when: { type: "ready" }, tags, videoId: await upload(meera, "video"), thumbnailId: null, targets: [ig] };
 
   const response = await meera("/api/posts", { body: post });
   expect(await response.json()).toEqual({ message: "Instagram captions can have 30 hashtags at most." });
@@ -111,7 +133,7 @@ test("a Short must be upright or square and up to 3 minutes", async () => {
   const part = await (await yan(`/api/media/${videoId}/parts/1`, { method: "PUT", body: new Uint8Array([1, 2, 3, 4]) })).json();
   await yan(`/api/media/${videoId}/finish`, { body: { parts: [part], video: { durationMs: 240_000, width: 1920, height: 1080 } } });
 
-  const short = await yan("/api/posts", { body: { ...details, videoId, thumbnailId: null, targets: [yt] } });
+  const short = await yan("/api/posts", { body: { ...details, when: { type: "ready" }, videoId, thumbnailId: null, targets: [yt] } });
   expect(await short.json()).toEqual({
     message: "YouTube only makes upright or square videos of up to 3 minutes into Shorts. This one is 1920×1080, 4:00 long.",
   });

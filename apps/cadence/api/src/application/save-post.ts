@@ -1,4 +1,4 @@
-import { isLocked, type PostInput, scheduleProblem, shortProblem, videoProblem } from "@cadence/shared";
+import { isLocked, isUnfinished, type PostInput, scheduleProblem, shortProblem, videoProblem } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import type { DeleteMedia } from "./delete-media";
 import type { ChannelRepository } from "./ports/channel-repository";
@@ -23,7 +23,7 @@ export class SavePost {
     if (before && isLocked(before)) throw new AppError("conflict", "This post has started going out, so it can no longer change.");
     const publishAt = publishTimeOf(input.when);
 
-    const video = await this.readyFile(userId, input.videoId, "video");
+    const video = input.videoId ? await this.readyFile(userId, input.videoId, "video") : undefined;
     if (input.thumbnailId) await this.readyFile(userId, input.thumbnailId, "image");
 
     const linked = await this.channels.findMany(userId, input.targets.map(({ channelId }) => channelId));
@@ -32,6 +32,8 @@ export class SavePost {
       if (channel?.platform !== target.platform) {
         throw new AppError("invalid", "A channel you chose is no longer linked. Choose the channels again.");
       }
+      // A draft may still get another video.
+      if (!video || isUnfinished(input.when.type)) continue;
       const problem = videoProblem(target.platform, video) ?? (target.platform === "youtube" && target.settings.short ? shortProblem(video) : undefined);
       if (problem) throw new AppError("invalid", problem);
     }
@@ -58,10 +60,10 @@ export class SavePost {
   }
 }
 
-/** When the post goes out: now is the scheduler's next run. */
+/** When the post goes out, or null while it has no time. */
 function publishTimeOf(when: PostInput["when"]) {
-  if (when.type === "draft") return null;
   if (when.type === "now") return new Date();
+  if (when.type !== "schedule") return null;
   const at = new Date(when.at);
   const problem = scheduleProblem(at);
   if (problem) throw new AppError("invalid", problem);

@@ -1,12 +1,13 @@
-import type { Channel, Post, PostPage } from "@cadence/shared";
+import type { Channel, PostPage } from "@cadence/shared";
 import { Alert, buttonClass, redirectWithFlash } from "@foundry/ui";
 import { Plus } from "lucide-react";
 import { Link, type ShouldRevalidateFunction, useNavigation, useSearchParams } from "react-router";
 import { BoardCard } from "../../components/board/board-card";
 import { StageTabs } from "../../components/board/stage-tabs";
-import { change, load } from "../../lib/api";
+import { load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
-import { postsByStage, stageLabels } from "../../lib/stage";
+import { movePost } from "../../lib/move-post";
+import { boardColumns, postsByStage } from "../../lib/stage";
 import type { Route } from "./+types/board";
 
 export const meta: Route.MetaFunction = () => titleOf("Board");
@@ -14,21 +15,19 @@ export const meta: Route.MetaFunction = () => titleOf("Board");
 /** How far back Posted goes. The others show everything. */
 const POSTED_DAYS = 7;
 
-/** Every draft and post still to go out, and those posted lately. */
+/** Every post that is ready or still to go out, and those posted lately. */
 export async function clientLoader() {
   const since = new Date();
   since.setDate(since.getDate() - POSTED_DAYS);
-  const query = new URLSearchParams({ postedSince: since.toISOString() });
+  const query = new URLSearchParams({ postedSince: since.toISOString(), stages: boardColumns.map(({ id }) => id).join(",") });
   const [{ posts }, channels] = await Promise.all([load<PostPage>(`/api/posts?${query}`), load<Channel[]>("/api/channels")]);
   return { posts, channels };
 }
 
-/** PATCH takes a post off its schedule and keeps it as a draft, as long as it has not started going out. */
+/** PATCH takes a post off its schedule and keeps it ready, as long as it has not started going out. */
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const path = `/api/posts/${(await request.formData()).get("postId")}`;
-  const post = await load<Post>(path);
-  const { error } = await change(path, { method: "PUT", body: { ...post, when: { type: "draft" } } });
-  return error ? { error } : redirectWithFlash(`/board${new URL(request.url).search}`, "📝", "Moved to drafts");
+  const { error } = await movePost(String((await request.formData()).get("postId")), "ready");
+  return error ? { error } : redirectWithFlash(`/board${new URL(request.url).search}`, "📝", "It is ready, without a time");
 }
 
 /** Choosing a column on a narrow screen loads nothing. */
@@ -39,7 +38,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl
 export default function Board({ loaderData: { posts, channels }, actionData }: Route.ComponentProps) {
   const [params] = useSearchParams();
   const loading = useNavigation().state === "loading";
-  const shown = stageLabels.find(({ id }) => id === params.get("stage"))?.id ?? "draft";
+  const shown = boardColumns.find(({ id }) => id === params.get("stage"))?.id ?? "ready";
   const byStage = postsByStage(posts);
 
   return (
@@ -54,7 +53,7 @@ export default function Board({ loaderData: { posts, channels }, actionData }: R
       <Alert>{actionData?.error}</Alert>
       <StageTabs shown={shown} posts={byStage} />
       <div aria-busy={loading} className="grid items-start gap-4 transition-opacity delay-100 aria-busy:opacity-50 md:grid-cols-3">
-        {stageLabels.map(({ id, label, empty }) => (
+        {boardColumns.map(({ id, label, empty }) => (
           <section key={id} aria-label={label} className={`min-w-0 space-y-2 rounded-xl bg-subtle p-2 ${id === shown ? "" : "hidden md:block"}`}>
             <h2 className="hidden justify-between px-1 py-1 text-sm font-semibold md:flex">
               {label} <span className="font-normal text-muted">{byStage[id].length}</span>

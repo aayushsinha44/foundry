@@ -4,7 +4,7 @@ type Sample = {
   title: string;
   /** A picture in public/landing. */
   picture: string;
-  /** Days from today it goes out, at `time`. None for a draft. */
+  /** Days from today it goes out, at `time`. None for one that is ready. */
   day?: number;
   time?: number;
   channels: Partial<Record<PlatformId, TargetStatus>>;
@@ -49,6 +49,7 @@ export const samplePosts = (): Post[] =>
     madeWithAi: false,
     createdAt: new Date().toISOString(),
     publishAt: timeOf(sample),
+    state: "ready",
     targets: Object.entries(sample.channels).map(
       ([platform, status]) => ({ channelId: platform, platform, settings: {}, status, url: null, error: null, views: null }) as Post["targets"][number],
     ),
