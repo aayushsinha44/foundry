@@ -4,10 +4,10 @@ import { Baby, BellRing, Eye, Shapes, Smartphone } from "lucide-react";
 import { answerOf, yesNo } from "./yes-no";
 import type { VideoFile } from "./video-field";
 
-/** `prefix` is the channel's id, so that each channel keeps its own settings. */
-type Props = { prefix: string; settings: YoutubeSettings | null; video: VideoFile | null };
+/** `prefix` is the channel's id, so that each channel keeps its own settings. A draft is not `required` to answer. */
+type Props = { prefix: string; settings: YoutubeSettings | null; video: VideoFile | null; required: boolean };
 
-export function YoutubeFields({ prefix, settings, video }: Props) {
+export function YoutubeFields({ prefix, settings, video, required }: Props) {
   const notShort = video ? shortProblem(video) : undefined;
 
   return (
@@ -46,7 +46,7 @@ export function YoutubeFields({ prefix, settings, video }: Props) {
         name={`${prefix}.madeForKids`}
         options={yesNo}
         defaultValue={answerOf(settings?.madeForKids)}
-        required
+        required={required}
       />
       <CheckField
         label="Tell subscribers"

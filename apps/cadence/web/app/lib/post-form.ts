@@ -5,7 +5,7 @@ import { check } from "@foundry/validation";
 const whenOf = (type: string, day: string, time: string) =>
   type === "schedule" ? { type, at: day && time && new Date(`${day}T${time}`).toISOString() } : { type: type || "draft" };
 
-const yesNo = (value: FormDataEntryValue | null) => (value === "yes" ? true : value === "no" ? false : undefined);
+const yesNo = (value: FormDataEntryValue | null) => (value === "yes" ? true : value === "no" ? false : null);
 
 /** The post a form describes. Each chosen channel sends its id, its platform, and its settings named after it. */
 export async function readPost(request: Request) {
@@ -29,7 +29,7 @@ export async function readPost(request: Request) {
   });
 
   return check(postSchema, {
-    videoId: text("videoId"),
+    videoId: text("videoId") || null,
     thumbnailId: text("thumbnailId") || null,
     title: text("title"),
     description: text("description"),

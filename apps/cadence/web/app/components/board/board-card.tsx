@@ -1,6 +1,6 @@
 import { type Channel, isLocked, type Post } from "@cadence/shared";
 import { SubmitButton } from "@foundry/ui";
-import { PencilLine } from "lucide-react";
+import { CalendarX2 } from "lucide-react";
 import { Form, Link } from "react-router";
 import { hasFailed, whenOf } from "../../lib/stage";
 import { PostThumbnail } from "../posts/post-thumbnail";
@@ -8,7 +8,7 @@ import { TargetBadge } from "../posts/target-status";
 
 /**
  * A post on the board: a small thumbnail beside its title, its time and each channel's status. Red if a channel
- * failed. One with a time can go back to being a draft, until it starts going out.
+ * failed. One with a time can go back to being ready, until it starts going out.
  */
 export function BoardCard({ post, channels }: { post: Post; channels: Channel[] }) {
   const failed = hasFailed(post);
@@ -32,8 +32,8 @@ export function BoardCard({ post, channels }: { post: Post; channels: Channel[] 
       {post.publishAt && !isLocked(post) && (
         <Form method="patch" className="flex justify-end border-t border-line p-1">
           <input type="hidden" name="postId" value={post.id} />
-          <SubmitButton variant="quiet" size="small" icon={<PencilLine className="size-3.5" />}>
-            Move to draft
+          <SubmitButton variant="quiet" size="small" icon={<CalendarX2 className="size-3.5" />}>
+            Take off schedule
           </SubmitButton>
         </Form>
       )}

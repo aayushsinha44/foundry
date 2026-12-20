@@ -1,8 +1,8 @@
 import { type Channel, type InstagramSettings, mediaUrl, type PostWithVideo, videoProblem, type YoutubeSettings } from "@cadence/shared";
 import { Alert, Card, ChoiceField, CreatableField, SubmitButton, TextAreaField, TextField } from "@foundry/ui";
-import { AlignLeft, CalendarCheck, PencilLine, Send, Sparkles, Tags, Type } from "lucide-react";
+import { AlignLeft, CalendarCheck, CircleCheck, PencilLine, Send, Sparkles, Tags, Type } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
-import { Form } from "react-router";
+import { Form, Link } from "react-router";
 import { useFile } from "../../lib/use-file";
 import { useLeaveWarning } from "../../lib/use-leave-warning";
 import { InstagramFields } from "./instagram-fields";
@@ -19,6 +19,7 @@ type Props = { post?: PostWithVideo; channels: Channel[]; scheduleAt?: Date; err
 /** The button says what saving does, which the When choice decides. */
 const submits: Record<Choice, { label: string; icon: ReactNode }> = {
   draft: { label: "Save draft", icon: <PencilLine className="size-4" /> },
+  ready: { label: "Save as ready", icon: <CircleCheck className="size-4" /> },
   now: { label: "Post now", icon: <Send className="size-4" /> },
   schedule: { label: "Schedule post", icon: <CalendarCheck className="size-4" /> },
 };
@@ -27,12 +28,14 @@ const submits: Record<Choice, { label: string; icon: ReactNode }> = {
 export function PostForm({ post, channels, scheduleAt, error }: Props) {
   const [when, setWhen] = useState<Choice>(() => (scheduleAt ? "schedule" : choiceOf(post)));
   const videoRef = useRef<HTMLVideoElement>(null);
-  const video = useFile<VideoFile>(post?.video ? { ...post.video, url: mediaUrl(post.videoId) } : null);
+  const video = useFile<VideoFile>(post?.video ? { ...post.video, url: mediaUrl(post.video.id) } : null);
   const thumbnail = useFile(post?.thumbnailId ? { id: post.thumbnailId, url: mediaUrl(post.thumbnailId) } : null);
   // A new post starts with no channel, so that each one is chosen on purpose. With only one, it is that one.
   const [chosen, setChosen] = useState(
     () => new Set(post ? post.targets.map(({ channelId }) => channelId) : channels.length === 1 ? [channels[0]!.id] : []),
   );
+  // A draft needs only its title.
+  const required = when !== "draft";
   const uploading = video.progress !== null || thumbnail.progress !== null;
   useLeaveWarning(uploading);
 
@@ -88,7 +91,7 @@ export function PostForm({ post, channels, scheduleAt, error }: Props) {
             name="madeWithAi"
             options={yesNo}
             defaultValue={answerOf(post?.madeWithAi)}
-            required
+            required={required}
           />
         </div>
       </Card>
@@ -97,6 +100,14 @@ export function PostForm({ post, channels, scheduleAt, error }: Props) {
           <h2 className="font-semibold">Where it goes</h2>
           <p className="text-sm text-muted">Choose one or more channels, then each one's settings.</p>
         </div>
+        {channels.length === 0 && (
+          <p className="text-sm">
+            <Link to="/channels" className="font-medium text-brand-ink hover:underline">
+              Link a channel
+            </Link>{" "}
+            before the post is ready. A draft does not need one.
+          </p>
+        )}
         {channels.map((channel) => (
           <ChannelSection
             key={channel.id}
@@ -106,7 +117,7 @@ export function PostForm({ post, channels, scheduleAt, error }: Props) {
             problem={ready ? videoProblem(channel.platform, ready) : undefined}
           >
             {channel.platform === "youtube" ? (
-              <YoutubeFields prefix={channel.id} settings={(settingsOf(channel.id) as YoutubeSettings) ?? null} video={ready} />
+              <YoutubeFields prefix={channel.id} settings={(settingsOf(channel.id) as YoutubeSettings) ?? null} video={ready} required={required} />
             ) : (
               <InstagramFields prefix={channel.id} settings={(settingsOf(channel.id) as InstagramSettings) ?? null} />
             )}

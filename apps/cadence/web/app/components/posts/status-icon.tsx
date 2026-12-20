@@ -3,7 +3,7 @@ import { CircleAlert, CircleCheck, Clock, LoaderCircle, PencilLine } from "lucid
 
 /** A target's status as a word, for labels and for screen readers. */
 export const statusLabels: Record<TargetStatus, string> = {
-  draft: "Draft",
+  draft: "Not scheduled",
   scheduled: "Scheduled",
   posting: "Posting",
   processing: "Processing",

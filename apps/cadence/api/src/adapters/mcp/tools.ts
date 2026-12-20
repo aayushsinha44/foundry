@@ -1,13 +1,13 @@
-import { finishUploadSchema, type PostInput, type PostWithVideo, postQuerySchema, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
+import { finishUploadSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { answer, type McpUser } from "@foundry/mcp";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { type Container, createContainer } from "../../container";
 
-/** When a post goes out now, kept as it is: a draft stays one, a future time stays, and one due goes now. */
-function whenOf({ publishAt }: PostWithVideo): When {
-  if (!publishAt) return { type: "draft" };
+/** When a post goes out now, kept as it is: without a time it stays the draft or ready post it is, a future time stays, and one due goes now. */
+function whenOf({ publishAt, state }: PostWithVideo): When {
+  if (!publishAt) return { type: state };
   return new Date(publishAt) > new Date() ? { type: "schedule", at: publishAt } : { type: "now" };
 }
 
@@ -32,14 +32,23 @@ const videoSize = {
   height: z.int().positive(),
 };
 
+/** A post's files, as an agent gives them. */
+const files = {
+  videoId: z.string().optional(),
+  videoUrl: z.string().url().optional(),
+  video: z.object(videoSize).optional(),
+  thumbnailId: z.string().optional(),
+  thumbnailUrl: z.string().url().optional(),
+};
+
 /**
- * The post's files: those uploaded with start_upload and finish_upload, or those fetched from a public
+ * The files given, if any: those uploaded with start_upload and finish_upload, or those fetched from a public
  * address, which go through the same steps as an upload.
  */
 async function filesOf(
   container: Container,
   userId: string,
-  { videoId, videoUrl, video, thumbnailId, thumbnailUrl }: { videoId?: string; videoUrl?: string; video?: { durationSeconds: number; width: number; height: number }; thumbnailId?: string; thumbnailUrl?: string },
+  { videoId, videoUrl, video, thumbnailId, thumbnailUrl }: z.infer<z.ZodObject<typeof files>>,
 ) {
   const { importMedia } = container;
   let uploaded = videoId;
@@ -48,11 +57,10 @@ async function filesOf(
     const info = { durationMs: Math.round(video.durationSeconds * 1000), width: video.width, height: video.height };
     uploaded = await importMedia.execute(userId, { url: videoUrl, kind: "video", video: info });
   }
-  if (!uploaded) throw new AppError("invalid", "Give the video's id from finish_upload, or its public address in videoUrl.");
 
   let thumbnail = thumbnailId;
   if (!thumbnail && thumbnailUrl) thumbnail = await importMedia.execute(userId, { url: thumbnailUrl, kind: "image" });
-  return { videoId: uploaded, thumbnailId: thumbnail ?? null };
+  return { ...(uploaded && { videoId: uploaded }), ...(thumbnail && { thumbnailId: thumbnail }) };
 }
 
 const details = {
@@ -66,8 +74,10 @@ const details = {
 const read = { readOnlyHint: true };
 
 /** Saves a post and answers with it as it now is, so the agent sees its time and channels' status. */
-async function save({ savePost, getPost }: Container, userId: string, id: string | undefined, input: PostInput) {
-  const saved = await savePost.execute(userId, id, input);
+async function save({ savePost, getPost }: Container, userId: string, id: string | undefined, input: z.input<typeof postSchema>) {
+  const post = postSchema.safeParse(input);
+  if (!post.success) throw new AppError("invalid", post.error.issues[0]!.message);
+  const saved = await savePost.execute(userId, id, post.data);
   return getPost.execute(userId, saved.id);
 }
 
@@ -90,7 +100,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "list_posts",
     {
       description:
-        "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) the board: every draft, waiting or failed post, and those posted since. `stages` keeps only some, such as `draft,scheduled`, out of draft, scheduled and posted. Each has its channels' status and live links.",
+        "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) every post without a time, waiting or failed, and those posted since. `stages` keeps only some, such as `draft,ready`, out of draft (an idea, only its title is needed), ready (complete, without a time), scheduled, posted and aside (set aside, left out unless asked for). Each has its channels' status and live links.",
       inputSchema: postQuerySchema,
       annotations: read,
     },
@@ -183,43 +193,42 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "create_post",
     {
       description:
-        "Makes a post. Its video is a file from finish_upload (`videoId`), or a video at a public https address (`videoUrl`, MP4 or MOV, up to 1 GB), which Cadence downloads: then give its length and size. A thumbnail is a JPEG, as `thumbnailId` from start_upload or as `thumbnailUrl`. `when` is a draft, now, or a time in 5-minute steps.",
+        "Makes a post. A draft needs only a title, for an idea to finish later. One that is `ready`, goes out now or has a time needs everything: a video, an answer about AI, and a channel with its settings. Its video is a file from finish_upload (`videoId`), or a video at a public https address (`videoUrl`, MP4 or MOV, up to 1 GB), which Cadence downloads: then give its length and size. A thumbnail is a JPEG, as `thumbnailId` from start_upload or as `thumbnailUrl`. `when` is a draft, ready, aside (set aside), now, or a time in 5-minute steps.",
       inputSchema: z.object({
-        videoId: z.string().optional(),
-        videoUrl: z.string().url().optional(),
-        video: z.object(videoSize).optional(),
-        thumbnailId: z.string().optional(),
-        thumbnailUrl: z.string().url().optional(),
-        ...details,
+        ...files,
+        ...z.object(details).partial().shape,
+        title: details.title,
         when: whenSchema,
       }),
     },
-    ({ videoId, videoUrl, video, thumbnailId, thumbnailUrl, when, ...post }) =>
+    ({ videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...post }) =>
       answer(async () => {
         const container = await app();
-        const files = await filesOf(container, userId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
-        return save(container, userId, undefined, { ...post, ...files, when });
+        const given = await filesOf(container, userId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
+        return save(container, userId, undefined, { ...post, ...given });
       }),
   );
 
   server.registerTool(
     "update_post",
     {
-      description: "Changes what a post says, or its channels and their settings, until it goes out. Anything left out stays.",
-      inputSchema: id.extend(z.object(details).partial().shape),
+      description: "Changes what a post says, its files, or its channels and their settings, until it goes out. Files are given as in create_post. Anything left out stays.",
+      inputSchema: id.extend({ ...files, ...z.object(details).partial().shape }),
       annotations: { idempotentHint: true },
     },
-    ({ id, ...changes }) =>
+    ({ id, videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...changes }) =>
       answer(async () => {
         const container = await app();
-        return save(container, userId, id, { ...inputOf(await container.getPost.execute(userId, id)), ...changes });
+        const before = inputOf(await container.getPost.execute(userId, id));
+        const given = await filesOf(container, userId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
+        return save(container, userId, id, { ...before, ...changes, ...given });
       }),
   );
 
   server.registerTool(
     "reschedule_post",
     {
-      description: "Moves a post to another time (in 5-minute steps), posts it now, or keeps it as a draft, until it goes out.",
+      description: "Moves a post to another time (in 5-minute steps), posts it now, or takes its time away: ready if it is complete, a draft, or aside to set it aside. Until it goes out.",
       inputSchema: id.extend({ when: whenSchema }),
       annotations: { idempotentHint: true },
     },

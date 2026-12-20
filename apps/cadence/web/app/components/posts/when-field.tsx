@@ -4,6 +4,7 @@ import { ScheduleTime } from "./schedule-time";
 
 const choices = [
   { value: "draft", label: "Keep as draft" },
+  { value: "ready", label: "Ready" },
   { value: "now", label: "Post now" },
   { value: "schedule", label: "Schedule" },
 ] as const;
@@ -11,8 +12,8 @@ const choices = [
 export type Choice = (typeof choices)[number]["value"];
 
 /** What a post's own time says to pick: a future time is still scheduled, a past or failed one posts now. */
-export function choiceOf(post?: Pick<Post, "publishAt" | "targets">): Choice {
-  if (!post?.publishAt) return "draft";
+export function choiceOf(post?: Pick<Post, "publishAt" | "state" | "targets">): Choice {
+  if (!post?.publishAt) return post?.state === "ready" ? "ready" : "draft";
   const failed = post.targets.some(({ status }) => status === "failed");
   return !failed && new Date(post.publishAt) > new Date() ? "schedule" : "now";
 }
@@ -48,7 +49,8 @@ export function WhenField({ post, at, choice, onChoose: setChoice }: Props) {
         <ScheduleTime at={scheduled} />
       )}
       <p className="text-xs text-pretty text-muted">
-        {choice === "draft" && "Saved, and not posted until you choose a time."}
+        {choice === "draft" && "An idea to finish later. Only its title is needed."}
+        {choice === "ready" && "Complete, and not posted until you choose a time."}
         {choice === "now" && "Goes out within a minute."}
         {choice === "schedule" && `In your timezone. Times are offered every ${OFFERED_STEP_MINUTES} minutes, or type your own in steps of ${SCHEDULE_STEP_MINUTES}.`}
       </p>

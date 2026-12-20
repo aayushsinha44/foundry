@@ -70,6 +70,27 @@ test("an agent creates a post from a video's address, then moves and changes it"
   expect((await agent("get_post", { id })).body).toBe("This post no longer exists.");
 });
 
+test("an agent writes down an idea, finishes it later, and is told what is missing until then", async () => {
+  const idea = await agent<Post & { state: string }>("create_post", { title: "Rajma", when: { type: "draft" } });
+  expect(idea.body).toMatchObject({ title: "Rajma", state: "draft", targets: [] });
+  const { id } = idea.body;
+
+  const early = await agent("reschedule_post", { id, when: { type: "ready" } });
+  expect(early.error).toBe(true);
+  expect(early.body).toContain("It still needs a video");
+
+  fakePlatform({
+    "https://videos.example/rajma.mp4": () => new Response(new Uint8Array(1000), { headers: { "Content-Type": "video/mp4", "Content-Length": "1000" } }),
+  });
+  const targets = [{ channelId: channels.youtube, platform: "youtube", settings: youtube }];
+  const filled = await agent<Post & { state: string }>("update_post", { id, videoUrl: "https://videos.example/rajma.mp4", video, madeWithAi: false, targets });
+  vi.unstubAllGlobals();
+  expect(filled.body).toMatchObject({ title: "Rajma", state: "draft" });
+  expect((await agent<{ state: string }>("reschedule_post", { id, when: { type: "ready" } })).body.state).toBe("ready");
+  // A change to what it says keeps its files.
+  expect((await agent<{ state: string; video: object | null }>("update_post", { id, description: "Slow cooked" })).body).toMatchObject({ state: "ready", video: expect.any(Object) });
+});
+
 test("an agent sees only its own person's channels and posts", async () => {
   const ravi = await client.signUp("Ravi");
   await link(ravi, "youtube", youtubeAnswers({ id: "UC-ravi", title: "Ravi Rides" }));

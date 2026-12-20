@@ -3,7 +3,7 @@ import type { StoredMedia } from "./media-repository";
 
 /** Everything a platform needs to post one post to one channel. */
 export type PublishJob = {
-  post: Pick<PostInput, "title" | "description" | "tags" | "madeWithAi">;
+  post: Pick<PostInput, "title" | "description" | "tags"> & { madeWithAi: boolean };
   target: Target & { containerId: string | null };
   /** The platform's own id for the channel. */
   account: string;

@@ -13,7 +13,7 @@ export class GetPost {
   async execute(userId: string, id: string): Promise<PostWithVideo> {
     const post = await this.posts.find(userId, id);
     if (!post) throw new AppError("not_found", "This post no longer exists.");
-    const file = await this.media.find(userId, post.videoId);
+    const file = post.videoId ? await this.media.find(userId, post.videoId) : undefined;
     const video = file ? (({ userId: _, key, uploadId, ...rest }) => rest)(file) : null;
     return { ...post, video };
   }

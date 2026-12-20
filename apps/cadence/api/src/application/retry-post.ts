@@ -16,7 +16,7 @@ export class RetryPost {
     const post = await this.posts.find(userId, postId);
     if (!post) throw new AppError("not_found", "This post no longer exists.");
     if (!post.targets.some(({ status }) => status === "failed")) throw new AppError("conflict", "Nothing failed, so there is nothing to try again.");
-    if (!(await this.media.find(userId, post.videoId))) throw new AppError("conflict", "The video is no longer in storage. Make a new post with it.");
+    if (!post.videoId || !(await this.media.find(userId, post.videoId))) throw new AppError("conflict", "The video is no longer in storage. Make a new post with it.");
     const now = new Date();
     const { targetIds } = await this.posts.retryFailed(postId, now);
     await sendWhenDue(this.queue, targetIds, now, now);

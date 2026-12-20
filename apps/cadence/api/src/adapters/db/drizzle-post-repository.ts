@@ -1,4 +1,4 @@
-import type { Post, PostInput, PostQuery, Stage, Target, TargetState } from "@cadence/shared";
+import { type IdleState, isUnfinished, type Post, type PostInput, type PostQuery, type Stage, type Target, type TargetState } from "@cadence/shared";
 import { and, desc, eq, exists, getTableColumns, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, notExists, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { PostRepository } from "../../application/ports/post-repository";
@@ -46,7 +46,7 @@ export class DrizzlePostRepository implements PostRepository {
           from ? gte(posts.publishAt, new Date(from)) : undefined,
           to ? lt(posts.publishAt, new Date(to)) : undefined,
           postedSince ? this.isOpenOrSince(new Date(postedSince)) : undefined,
-          stages ? or(...stages.split(",").map((stage) => this.isIn(stage as Stage))) : undefined,
+          stages ? or(...stages.split(",").map((stage) => this.isIn(stage as Stage))) : ne(posts.state, "aside"),
           after ? this.isAfter(userId, after) : undefined,
         ),
       )
@@ -62,7 +62,7 @@ export class DrizzlePostRepository implements PostRepository {
     return rows.map((row) => toPost(row, targets.filter((target) => target.postId === row.id)));
   }
 
-  /** Drafts, posts still waiting or failed on a channel, and those that went out from `since` on. */
+  /** Posts without a time, those still waiting or failed on a channel, and those that went out from `since` on. */
   private isOpenOrSince(since: Date) {
     return or(isNull(posts.publishAt), gte(posts.publishAt, since), exists(this.openTargets()));
   }
@@ -70,7 +70,7 @@ export class DrizzlePostRepository implements PostRepository {
   /** The same rule as `stageOf` in the shared package, as a query. */
   private isIn(stage: Stage) {
     const now = new Date();
-    if (stage === "draft") return isNull(posts.publishAt);
+    if (stage === "draft" || stage === "ready" || stage === "aside") return and(isNull(posts.publishAt), eq(posts.state, stage));
     if (stage === "posted") return and(lte(posts.publishAt, now), notExists(this.openTargets()));
     return and(isNotNull(posts.publishAt), or(gt(posts.publishAt, now), exists(this.openTargets())));
   }
@@ -102,7 +102,8 @@ export class DrizzlePostRepository implements PostRepository {
   }
 
   async save(userId: string, id: string, { targets: chosen, when, ...details }: PostInput, publishAt: Date | null) {
-    const post = { ...details, publishAt };
+    const state = isUnfinished(when.type) ? (when.type as IdleState) : ("ready" as const);
+    const post = { ...details, publishAt, state };
     const values = { id, userId, ...post };
     const status = publishAt ? ("scheduled" as const) : ("draft" as const);
     const targets = chosen.map((target: Target) => ({ id: crypto.randomUUID(), postId: id, ...target, status }));

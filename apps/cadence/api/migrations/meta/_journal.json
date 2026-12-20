@@ -57,6 +57,13 @@
       "when": 1797783062464,
       "tag": "0007_unlinked_channels",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797784061107,
+      "tag": "0008_post_states",
+      "breakpoints": true
     }
   ]
 }

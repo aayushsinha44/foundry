@@ -22,9 +22,9 @@ export function Showcase({ posts }: { posts: Post[] }) {
     <>
       <section className="space-y-8">
         <div className="mx-auto max-w-2xl space-y-3 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Every post, from draft to posted</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Every post, from ready to posted</h2>
           <p className="text-pretty text-muted">
-            The board shows what still needs work, what is waiting and what went out. A post that fails on a channel stays in
+            The board shows what is ready, what is waiting for its time and what went out. A post that fails on a channel stays in
             view, says why in plain words, and can be tried again.
           </p>
         </div>

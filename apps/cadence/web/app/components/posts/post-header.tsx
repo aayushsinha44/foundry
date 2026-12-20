@@ -1,6 +1,6 @@
 import { isLocked, type Post } from "@cadence/shared";
-import { BackLink, ConfirmButton } from "@foundry/ui";
-import { Trash2 } from "lucide-react";
+import { BackLink, ConfirmButton, SubmitButton } from "@foundry/ui";
+import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { Form, NavLink } from "react-router";
 
 /** The top of a post's pages: its title, deleting it and, once it is out somewhere, its tabs. */
@@ -14,19 +14,22 @@ export function PostHeader({ post }: { post: Post }) {
           <h1 className="truncate text-2xl font-semibold tracking-tight">{post.title}</h1>
           <p className="text-muted">{isLocked(post) ? "It has gone out, so it can no longer change." : "Change anything until it goes out."}</p>
         </div>
-        <ConfirmButton
-          variant="dangerOutline"
-          label="Delete"
-          icon={<Trash2 className="size-4" />}
-          title="Delete this post?"
-          text="Its video, thumbnail and metrics are deleted too. This cannot be undone."
-        >
-          {(buttons) => (
-            <Form method="delete" action={page}>
-              {buttons}
-            </Form>
-          )}
-        </ConfirmButton>
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          {!post.publishAt && <SetAside post={post} page={page} />}
+          <ConfirmButton
+            variant="dangerOutline"
+            label="Delete"
+            icon={<Trash2 className="size-4" />}
+            title="Delete this post?"
+            text="Its video, thumbnail and metrics are deleted too. This cannot be undone."
+          >
+            {(buttons) => (
+              <Form method="delete" action={page}>
+                {buttons}
+              </Form>
+            )}
+          </ConfirmButton>
+        </div>
       </div>
       {post.targets.some(({ status }) => status === "published") && (
         <nav aria-label="About this post" className="flex gap-6 border-b border-line">
@@ -35,6 +38,19 @@ export function PostHeader({ post }: { post: Post }) {
         </nav>
       )}
     </>
+  );
+}
+
+/** Keeps an idea out of the way for later, or brings it back as a draft. */
+function SetAside({ post, page }: { post: Post; page: string }) {
+  const isAside = post.state === "aside";
+  return (
+    <Form method="patch" action={page}>
+      <input type="hidden" name="state" value={isAside ? "draft" : "aside"} />
+      <SubmitButton variant="secondary" icon={isAside ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}>
+        {isAside ? "Bring back" : "Set aside"}
+      </SubmitButton>
+    </Form>
   );
 }
 
