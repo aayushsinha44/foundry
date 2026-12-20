@@ -1,18 +1,21 @@
 import { isLocked, mayWrite, type Post } from "@cadence/shared";
 import { BackLink, ConfirmButton, SubmitButton } from "@foundry/ui";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
-import { Form, NavLink } from "react-router";
+import { Form, NavLink, useParams } from "react-router";
 import { FolderSelect } from "../folders/folder-select";
+import { folderPage, useFolders } from "../../lib/folders";
 import { useSpace, useSpacePath } from "../../lib/space";
 
 /** The top of a post's pages: its title, deleting it, its folder, and its tabs. Metrics come once it is out somewhere. */
 export function PostHeader({ post }: { post: Post }) {
   const path = useSpacePath();
+  const { spaceId } = useParams();
+  const folder = useFolders().find(({ id }) => id === post.folderId);
   const canWrite = mayWrite(useSpace()!.role, post);
   const page = path(`/posts/${post.id}`);
   return (
     <>
-      <BackLink to={path("/home")} label="Back to posts" />
+      <BackLink to={folderPage(spaceId, post.folderId)} label={folder ? `Back to ${folder.name}` : "Back to posts"} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{post.title}</h1>

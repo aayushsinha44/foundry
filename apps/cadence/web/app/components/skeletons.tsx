@@ -20,11 +20,17 @@ const Heading = ({ action = true }: { action?: boolean }) => (
   </div>
 );
 
-/** The Posts page: upright tiles, three across on a phone. */
+/** The Posts page: folders, then upright tiles, three across on a phone. */
 export function PostsSkeleton() {
   return (
     <Loading>
       <Heading />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {[1, 2].map((folder) => (
+          <Skeleton key={folder} className="h-16 w-full rounded-xl" />
+        ))}
+      </div>
+      <hr className="border-line-strong" />
       <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 lg:grid-cols-5">
         {Array.from({ length: 10 }, (_, i) => (
           <div key={i} className="space-y-1.5">
