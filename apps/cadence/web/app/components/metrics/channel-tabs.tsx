@@ -1,4 +1,4 @@
-import type { Channel, ChannelMetrics } from "@cadence/shared";
+import { type Channel, type ChannelMetrics, platforms } from "@cadence/shared";
 import { withParams } from "@foundry/ui";
 import { Link, useSearchParams } from "react-router";
 import { PlatformLogo } from "../platforms/platform-logo";
@@ -20,7 +20,7 @@ export function ChannelTabs({ posted, channels, shown }: Props) {
           className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium ${channelId === shown?.channelId ? "bg-surface text-ink shadow-xs" : "text-muted"}`}
         >
           <PlatformLogo platform={platform} className="size-4" />
-          {channels.find(({ id }) => id === channelId)?.name}
+          {channels.find(({ id }) => id === channelId)?.name ?? `${platforms[platform].name} (unlinked)`}
         </Link>
       ))}
     </nav>

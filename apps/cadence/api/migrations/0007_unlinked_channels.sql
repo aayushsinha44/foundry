@@ -1,0 +1,1 @@
+ALTER TABLE `channels` ADD `unlinked_at` integer;

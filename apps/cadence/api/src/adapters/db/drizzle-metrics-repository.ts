@@ -1,14 +1,15 @@
-import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import type { MetricsRepository, PublishedTarget } from "../../application/ports/metrics-repository";
 import type { Reading } from "../../application/ports/metrics-source";
 import type { Db } from "./db";
-import { postMetrics, posts, postTargets } from "./schema";
+import { channels, postMetrics, posts, postTargets } from "./schema";
 
 const published = {
   id: postTargets.id,
   channelId: postTargets.channelId,
   platform: postTargets.platform,
   externalId: postTargets.externalId,
+  linked: sql<boolean>`${channels.unlinkedAt} is null`.mapWith(Boolean),
 };
 
 const isPublished = and(eq(postTargets.status, "published"), isNotNull(postTargets.externalId));
@@ -21,6 +22,7 @@ export class DrizzleMetricsRepository implements MetricsRepository {
       .select(published)
       .from(postTargets)
       .innerJoin(posts, eq(posts.id, postTargets.postId))
+      .innerJoin(channels, eq(channels.id, postTargets.channelId))
       .where(and(eq(posts.userId, userId), eq(posts.id, postId), isPublished));
     return rows as PublishedTarget[];
   }

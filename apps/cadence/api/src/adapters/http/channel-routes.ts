@@ -50,7 +50,7 @@ export const channelRoutes = new Hono<AppEnv>()
     }
   })
   .delete("/:id", async (c) => {
-    if (!(await c.var.container.channels.delete(c.var.user.id, c.req.param("id")))) {
+    if (!(await c.var.container.channels.unlink(c.var.user.id, c.req.param("id")))) {
       throw new AppError("not_found", "This channel is no longer linked.");
     }
     return c.body(null, 204);

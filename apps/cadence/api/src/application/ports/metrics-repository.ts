@@ -1,8 +1,8 @@
 import type { ChannelMetrics, PlatformId } from "@cadence/shared";
 import type { Reading } from "./metrics-source";
 
-/** A post that is out on one channel. `externalId` is the platform's id for it. */
-export type PublishedTarget = { id: string; channelId: string; platform: PlatformId; externalId: string };
+/** A post that is out on one channel. `externalId` is the platform's id for it. `linked` is false once the channel was unlinked. */
+export type PublishedTarget = { id: string; channelId: string; platform: PlatformId; externalId: string; linked: boolean };
 
 export interface MetricsRepository {
   /** Where one of the user's posts is out. */

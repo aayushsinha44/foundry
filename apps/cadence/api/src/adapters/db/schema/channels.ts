@@ -19,6 +19,8 @@ export const channels = sqliteTable(
     tokenExpiresAt: timestamp(),
     /** `revoked` once the platform refuses its tokens, until the user links it again. */
     status: text({ enum: ["linked", "revoked"] }).notNull().default("linked"),
+    /** When the user unlinked it. Kept, without its tokens, for the posts that went out to it. */
+    unlinkedAt: timestamp(),
     ...timestamps,
   },
   (table) => [

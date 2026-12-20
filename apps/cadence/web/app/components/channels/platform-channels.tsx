@@ -45,7 +45,7 @@ export function PlatformChannels({ platform, channels }: { platform: PlatformId;
                   size="small"
                   icon={<Unlink className="size-4" />}
                   title={`Unlink ${channel.name}?`}
-                  text={`Drafts stop going to it. To remove Cadence's access entirely, also remove it in ${name}'s settings.`}
+                  text={`It comes off your drafts and scheduled posts, and linking it again does not put it back on them. Posts already out keep their links and metrics. To only renew its access, close this and choose Link ${name} instead. To remove Cadence's access entirely, also remove it in ${name}'s settings.`}
                 >
                   {(buttons) => (
                     <Form method="delete">

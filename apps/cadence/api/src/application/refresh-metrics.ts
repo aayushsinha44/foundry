@@ -13,10 +13,12 @@ export class RefreshMetrics {
     private sources: Record<PlatformId, MetricsSource>,
   ) {}
 
-  /** Every channel is read even when one fails, and what failed is said after. */
+  /** Every linked channel is read even when one fails, and what failed is said after. */
   async execute(userId: string, postId: string, now = new Date()) {
-    const targets = await this.metrics.publishedOn(userId, postId);
-    if (targets.length === 0) throw new AppError("not_found", "This post is not out on any channel yet.");
+    const published = await this.metrics.publishedOn(userId, postId);
+    if (published.length === 0) throw new AppError("not_found", "This post is not out on any channel yet.");
+    const targets = published.filter(({ linked }) => linked);
+    if (targets.length === 0) throw new AppError("conflict", "This post's channels are unlinked. Link them again to read its metrics.");
 
     const results = await Promise.allSettled(targets.map((target) => this.read(target, now)));
     const failures = results.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
