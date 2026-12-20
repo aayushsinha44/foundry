@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import type { AppEnv, SpaceEnv } from "./app-env";
 import { channelRoutes } from "./channel-routes";
 import { mediaRoutes } from "./media-routes";
+import { peopleRoutes } from "./people-routes";
 import { postRoutes } from "./post-routes";
 import { requireRole, requireSpace } from "./require-space";
 
@@ -20,6 +21,7 @@ const spaceRoute = new Hono<SpaceEnv>()
   })
   .route("/channels", channelRoutes)
   .route("/media", mediaRoutes)
+  .route("/people", peopleRoutes)
   .route("/posts", postRoutes);
 
 export const spaceRoutes = new Hono<AppEnv>()

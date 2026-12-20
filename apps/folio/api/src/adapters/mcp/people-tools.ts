@@ -1,9 +1,8 @@
 import { emailChoicesSchema, inviteEmailSchema, newPersonSchema } from "@folio/shared";
-import { AppError } from "@foundry/api";
+import { AppError, checkEmailLimit } from "@foundry/api";
 import { answer } from "@foundry/mcp";
 import { z } from "zod";
 import type { Container } from "../../container";
-import { checkEmailLimit } from "../http/limit-emails";
 import { inBook, memberBook, type Tools, userOf } from "./context";
 
 const personId = { personId: z.string().describe("The person's id, from get_book.") };
@@ -94,7 +93,7 @@ export function peopleTools({ server, env, userId, app }: Tools) {
       answer(async () => {
         const container = await app();
         const book = await memberBook(container, userId, bookId);
-        await checkEmailLimit(env, userId);
+        await checkEmailLimit(env.EMAIL_LIMIT, userId);
         await container.emailInvite.execute(await userOf(container, userId), book, personId, email);
       }),
   );

@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router";
 import { PlatformChannels } from "../../components/channels/platform-channels";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
-import { apiOf, pathIn } from "../../lib/space";
+import { apiOf, pathIn, useCan } from "../../lib/space";
 import type { Route } from "./+types/channels";
 
 export const meta: Route.MetaFunction = () => titleOf("Channels");
@@ -21,12 +21,13 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
 /** The accounts posts can go to, a platform at a time. */
 export default function Channels({ loaderData: channels, actionData }: Route.ComponentProps) {
   const [params] = useSearchParams();
+  const isOwner = useCan()("owner");
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Channels</h1>
-        <p className="text-muted">The accounts your posts can go to. Link each one once.</p>
+        <p className="text-muted">The accounts your posts can go to. {isOwner ? "Link each one once." : "An owner links them."}</p>
       </div>
       <Alert>{actionData?.error ?? params.get("error") ?? undefined}</Alert>
       {platformIds.map((platform) => (

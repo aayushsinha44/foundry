@@ -1,12 +1,13 @@
-import { isLocked, type Post } from "@cadence/shared";
+import { isLocked, mayWrite, type Post } from "@cadence/shared";
 import { BackLink, ConfirmButton, SubmitButton } from "@foundry/ui";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { Form, NavLink } from "react-router";
-import { useSpacePath } from "../../lib/space";
+import { useSpace, useSpacePath } from "../../lib/space";
 
 /** The top of a post's pages: its title, deleting it, and its tabs. Metrics come once it is out somewhere. */
 export function PostHeader({ post }: { post: Post }) {
   const path = useSpacePath();
+  const canWrite = mayWrite(useSpace()!.role, post);
   const page = path(`/posts/${post.id}`);
   return (
     <>
@@ -14,24 +15,26 @@ export function PostHeader({ post }: { post: Post }) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{post.title}</h1>
-          <p className="text-muted">{isLocked(post) ? "It has gone out, so it can no longer change." : "Change anything until it goes out."}</p>
+          <p className="text-muted">{isLocked(post) ? "It has gone out, so it can no longer change." : canWrite ? "Change anything until it goes out." : "You can look at it, but not change it."}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap justify-end gap-2">
-          {!post.publishAt && <SetAside post={post} page={page} />}
-          <ConfirmButton
-            variant="dangerOutline"
-            label="Delete"
-            icon={<Trash2 className="size-4" />}
-            title="Delete this post?"
-            text="Its video, thumbnail and metrics are deleted too. This cannot be undone."
-          >
-            {(buttons) => (
-              <Form method="delete" action={page}>
-                {buttons}
-              </Form>
-            )}
-          </ConfirmButton>
-        </div>
+        {canWrite && (
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+            {!post.publishAt && <SetAside post={post} page={page} />}
+            <ConfirmButton
+              variant="dangerOutline"
+              label="Delete"
+              icon={<Trash2 className="size-4" />}
+              title="Delete this post?"
+              text="Its video, thumbnail and metrics are deleted too. This cannot be undone."
+            >
+              {(buttons) => (
+                <Form method="delete" action={page}>
+                  {buttons}
+                </Form>
+              )}
+            </ConfirmButton>
+          </div>
+        )}
       </div>
       <nav aria-label="About this post" className="flex gap-6 border-b border-line">
         <Tab to={page} label="Post" />

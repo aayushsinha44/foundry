@@ -19,6 +19,9 @@ export function nextPage(url: string) {
   return next && /^\/(?![/\\])/.test(next) ? next : "/home";
 }
 
+/** The page to go to after, carried between signing in and signing up, such as an invite. */
+export const keepNext = (params: URLSearchParams) => (params.has("next") ? `?${new URLSearchParams({ next: params.get("next")! })}` : "");
+
 /** The sign-in page, coming back to `page` after. */
 export const signInFor = (page: string) => `/sign-in?next=${encodeURIComponent(page)}`;
 

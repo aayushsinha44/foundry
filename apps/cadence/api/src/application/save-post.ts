@@ -1,5 +1,6 @@
-import { isLocked, isUnfinished, type PostInput, scheduleProblem, shortProblem, videoProblem } from "@cadence/shared";
+import { isLocked, isUnfinished, type PostInput, scheduleProblem, shortProblem, type Space, videoProblem } from "@cadence/shared";
 import { AppError } from "@foundry/api";
+import { checkMayWrite } from "./check-may-write";
 import type { DeleteMedia } from "./delete-media";
 import type { ChannelRepository } from "./ports/channel-repository";
 import type { PublishQueue } from "./ports/publish-queue";
@@ -17,11 +18,13 @@ export class SavePost {
     private queue: PublishQueue,
   ) {}
 
-  async execute(spaceId: string, postId: string | undefined, input: PostInput) {
+  async execute({ id: spaceId, role }: Pick<Space, "id" | "role">, postId: string | undefined, input: PostInput) {
     const before = postId ? await this.posts.find(spaceId, postId) : undefined;
     if (postId && !before) throw new AppError("not_found", "This post no longer exists.");
     if (before && isLocked(before)) throw new AppError("conflict", "This post has started going out, so it can no longer change.");
+    checkMayWrite(role, before);
     const publishAt = publishTimeOf(input.when);
+    checkMayWrite(role, { publishAt: publishAt?.toISOString() ?? null });
 
     const video = input.videoId ? await this.readyFile(spaceId, input.videoId, "video") : undefined;
     if (input.thumbnailId) await this.readyFile(spaceId, input.thumbnailId, "image");

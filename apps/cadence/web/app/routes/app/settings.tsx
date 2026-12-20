@@ -1,17 +1,21 @@
-import { type Space, spaceSchema } from "@cadence/shared";
+import { type People, type Space, spaceSchema } from "@cadence/shared";
 import { Alert, Card, ConfirmButton, redirectWithFlash, SubmitButton, TextField } from "@foundry/ui";
 import { check } from "@foundry/validation";
 import { Trash2 } from "lucide-react";
-import { Form } from "react-router";
-import { change } from "../../lib/api";
+import { Form, Outlet } from "react-router";
+import { PeopleCard } from "../../components/people/people-card";
+import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { apiOf, pathIn, useSpace } from "../../lib/space";
 import type { Route } from "./+types/settings";
 
 export const meta: Route.MetaFunction = () => titleOf("Settings");
 
-/** PUT renames the space, DELETE deletes it with everything in it. */
+export const clientLoader = ({ params }: Route.ClientLoaderArgs) => load<People>(`${apiOf(params.spaceId)}/people`);
+
+/** PUT renames the space, DELETE deletes it with everything in it, and POST changes who is in it. */
 export async function clientAction({ request, params: { spaceId } }: Route.ClientActionArgs) {
+  if (request.method === "POST") return changePeople(spaceId, await request.formData());
   if (request.method === "DELETE") {
     const { error } = await change(apiOf(spaceId), { method: "DELETE" });
     return error ? { error } : redirectWithFlash("/home", "🧹", "The space is deleted");
@@ -22,8 +26,17 @@ export async function clientAction({ request, params: { spaceId } }: Route.Clien
   return saved.error ? { error: saved.error } : redirectWithFlash(pathIn(spaceId, "/settings"), "✨", "The name is saved");
 }
 
-/** A space's name, and deleting it. Only its owner can change either. */
-export default function Settings({ actionData }: Route.ComponentProps) {
+async function changePeople(spaceId: string, form: FormData) {
+  const people = `${apiOf(spaceId)}/people`;
+  const intent = form.get("intent");
+  const path = intent === "leave" ? `${people}/me` : intent === "cancel" ? `${people}/invites/${form.get("token")}` : `${people}/${form.get("userId")}`;
+  const { error } = await change(path, intent === "role" ? { method: "PUT", body: { role: form.get("role") } } : { method: "DELETE" });
+  if (error) return { error };
+  return intent === "leave" ? redirectWithFlash("/home", "👋", "You left the space") : null;
+}
+
+/** A space's name, the people in it, and deleting it. Only its owners can change them. */
+export default function Settings({ loaderData: people, actionData }: Route.ComponentProps) {
   const space = useSpace()!;
   const isOwner = space.role === "owner";
 
@@ -31,7 +44,7 @@ export default function Settings({ actionData }: Route.ComponentProps) {
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-muted">{isOwner ? "About this space, and everything in it." : "Only an owner of this space can change these."}</p>
+        <p className="text-muted">{isOwner ? "About this space, and who is in it." : "Only an owner of this space can change these."}</p>
       </div>
       <Alert>{actionData?.error}</Alert>
       <Card>
@@ -40,7 +53,9 @@ export default function Settings({ actionData }: Route.ComponentProps) {
           {isOwner && <SubmitButton>Save name</SubmitButton>}
         </Form>
       </Card>
+      <PeopleCard people={people} isOwner={isOwner} />
       {isOwner && <DeleteSpace space={space} />}
+      <Outlet />
     </div>
   );
 }

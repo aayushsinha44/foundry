@@ -8,10 +8,12 @@ import { createDb } from "./adapters/db/db";
 import { DrizzleChannelRepository } from "./adapters/db/drizzle-channel-repository";
 import { DrizzleMediaRepository } from "./adapters/db/drizzle-media-repository";
 import { DrizzleMetricsRepository } from "./adapters/db/drizzle-metrics-repository";
+import { DrizzlePeopleRepository } from "./adapters/db/drizzle-people-repository";
 import { DrizzlePostRepository } from "./adapters/db/drizzle-post-repository";
 import { DrizzleSpaceRepository } from "./adapters/db/drizzle-space-repository";
 import { DrizzleTargetRepository } from "./adapters/db/drizzle-target-repository";
 import { channelRevokedEmail } from "./adapters/email/channel-revoked";
+import { inviteEmail } from "./adapters/email/invite";
 import { welcomeEmail } from "./adapters/email/welcome";
 import { InstagramMetrics } from "./adapters/platforms/instagram-metrics";
 import { InstagramProvider } from "./adapters/platforms/instagram-provider";
@@ -29,6 +31,8 @@ import { DeleteSpace } from "./application/delete-space";
 import { FinishUpload } from "./application/finish-upload";
 import { GetPost } from "./application/get-post";
 import { ImportMedia } from "./application/import-media";
+import { InvitePerson } from "./application/invite-person";
+import { JoinSpace } from "./application/join-space";
 import { LinkChannel } from "./application/link-channel";
 import { ListPosts } from "./application/list-posts";
 import { ListSpaces } from "./application/list-spaces";
@@ -54,6 +58,7 @@ export async function createContainer(env: Env, origin: string) {
   const media = new DrizzleMediaRepository(db);
   const posts = new DrizzlePostRepository(db);
   const spaces = new DrizzleSpaceRepository(db);
+  const people = new DrizzlePeopleRepository(db);
   const store = new R2MediaStore(env.MEDIA);
   const deleteMedia = new DeleteMedia(media, store, posts);
   const channels = new DrizzleChannelRepository(db);
@@ -119,6 +124,9 @@ export async function createContainer(env: Env, origin: string) {
     postNotes: new PostNotes(posts),
     retryPost: new RetryPost(posts, media, queue),
     spaces,
+    people,
+    invitePerson: new InvitePerson(people, async (address, content) => emails.send(address, await inviteEmail({ appUrl: origin, ...content }))),
+    joinSpace: new JoinSpace(people, spaces),
     listSpaces: new ListSpaces(spaces),
     deleteSpace: new DeleteSpace(spaces, media, store),
     savePost: new SavePost(posts, media, deleteMedia, channels, queue),

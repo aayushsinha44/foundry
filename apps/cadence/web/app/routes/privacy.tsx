@@ -27,7 +27,8 @@ export default function Privacy() {
             browser, so that you stay signed in and can be signed out.
           </li>
           <li>
-            <strong>Your spaces:</strong> their names, and who is in them. Everything below belongs to a space.
+            <strong>Your spaces:</strong> their names, who is in them and what each can do, and the invites not used yet. An
+            address an invite is emailed to is not kept. Everything below belongs to a space.
           </li>
           <li>
             <strong>What you schedule:</strong> the videos you upload, with their titles, captions, tags
@@ -73,7 +74,11 @@ export default function Privacy() {
             published to them, and only to the accounts you connected.
           </li>
           <li>
-            <strong>The owner</strong> can see everything stored, as the person who runs the database.
+            <strong>People in a space</strong> see everything in it: posts, notes, channels and statistics, including
+            those from YouTube and Instagram. Only its owners let people in, and they see their email addresses.
+          </li>
+          <li>
+            <strong>The owner of Cadence</strong> can see everything stored, as the person who runs the database.
             If that is not acceptable, run your own copy.
           </li>
         </ul>
@@ -93,7 +98,8 @@ export default function Privacy() {
             Google API Services User Data Policy
           </a>
           , including its Limited Use requirements. It is used only to post what you scheduled and
-          to show you how it does, and is never shared or used for anything else.
+          to show how it does to you and the people you let into your space, and is never shared with
+          anyone else or used for anything else.
         </p>
         <p>
           You can remove Cadence's access at any time in your{" "}

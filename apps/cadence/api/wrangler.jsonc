@@ -31,6 +31,8 @@
     ]
   },
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@aayushsinha.me"] }],
+  // Emails one person can make the app send to others. The id only has to be unique in the account.
+  "ratelimits": [{ "name": "EMAIL_LIMIT", "namespace_id": "73002", "simple": { "limit": 5, "period": 60 } }],
   // Videos and thumbnails, under the user's id.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cadence-media" }],
   // Sign-in for MCP clients: registrations, grants and tokens. Terraform creates it, and outputs its id
