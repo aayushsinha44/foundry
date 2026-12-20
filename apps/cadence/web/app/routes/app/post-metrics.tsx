@@ -7,6 +7,7 @@ import { ChannelTabs } from "../../components/metrics/channel-tabs";
 import { PostHeader } from "../../components/posts/post-header";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
+import { reloadUnlessSearch } from "../../lib/reload-unless-search";
 import { formatTime } from "../../lib/when";
 import type { Route } from "./+types/post-metrics";
 
@@ -18,7 +19,10 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   return { post, channels, posted };
 }
 
-/** Asks every platform the post is out on for its numbers now. */
+/** Every channel's numbers are here already, so choosing one loads nothing. */
+export const shouldRevalidate = reloadUnlessSearch;
+
+/** Asks every platform the post is out on for its numbers now. Nothing else on this page reaches a platform. */
 export const clientAction = ({ params }: Route.ClientActionArgs) => change(`/api/posts/${params.postId}/metrics`, { method: "POST" });
 
 /** How a post does, a channel at a time, as it was last read. */

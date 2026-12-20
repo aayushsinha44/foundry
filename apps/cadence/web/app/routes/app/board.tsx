@@ -1,12 +1,13 @@
 import type { Channel, PostPage } from "@cadence/shared";
 import { Alert, buttonClass, redirectWithFlash } from "@foundry/ui";
 import { Plus } from "lucide-react";
-import { Link, Outlet, type ShouldRevalidateFunction, useNavigation, useSearchParams } from "react-router";
+import { Link, Outlet, useNavigation, useSearchParams } from "react-router";
 import { BoardCard } from "../../components/board/board-card";
 import { StageTabs } from "../../components/board/stage-tabs";
 import { load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { movePost } from "../../lib/move-post";
+import { reloadUnlessSearch } from "../../lib/reload-unless-search";
 import { boardColumns, postsByStage } from "../../lib/stage";
 import type { Route } from "./+types/board";
 
@@ -31,8 +32,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 /** Choosing a column on a narrow screen loads nothing. */
-export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl, formMethod }) =>
-  formMethod !== undefined || currentUrl.search === nextUrl.search;
+export const shouldRevalidate = reloadUnlessSearch;
 
 /** Posts by how far they got, a column for each stage. */
 export default function Board({ loaderData: { posts, channels }, actionData }: Route.ComponentProps) {
