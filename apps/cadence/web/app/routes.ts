@@ -16,8 +16,12 @@ export default [
     ...["home", "calendar", "board", "channels", "posts"].map((page) => route(`${page}/*`, "routes/app/open-space.ts", { id: `open-${page}` })),
     route("agents", "routes/app/agents.tsx"),
     route("spaces/new", "routes/app/new-space.tsx"),
-    route("s/:spaceId", "routes/app/space.tsx", [
-      route("home", "routes/app/home.tsx", [route("new", "routes/app/new-draft.tsx", { id: "home-new" })]),
+    route("s/:spaceId", "routes/app/space.tsx", { id: "space" }, [
+      route("home", "routes/app/home.tsx", [
+        route("new", "routes/app/new-draft.tsx", { id: "home-new" }),
+        route("folders/new", "routes/app/folder.tsx", { id: "new-folder" }),
+        route("folders/:folderId", "routes/app/folder.tsx"),
+      ]),
       route("calendar", "routes/app/calendar.tsx", { id: "calendar" }, [route(":day", "routes/app/calendar-day.tsx")]),
       route("board", "routes/app/board.tsx", [route("new", "routes/app/new-draft.tsx", { id: "board-new" })]),
       route("channels", "routes/app/channels.tsx"),

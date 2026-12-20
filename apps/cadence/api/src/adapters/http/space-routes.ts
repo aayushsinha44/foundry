@@ -3,6 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import type { AppEnv, SpaceEnv } from "./app-env";
 import { channelRoutes } from "./channel-routes";
+import { folderRoutes } from "./folder-routes";
 import { mediaRoutes } from "./media-routes";
 import { peopleRoutes } from "./people-routes";
 import { postRoutes } from "./post-routes";
@@ -20,6 +21,7 @@ const spaceRoute = new Hono<SpaceEnv>()
     return c.body(null, 204);
   })
   .route("/channels", channelRoutes)
+  .route("/folders", folderRoutes)
   .route("/media", mediaRoutes)
   .route("/people", peopleRoutes)
   .route("/posts", postRoutes);

@@ -1,10 +1,12 @@
-import { finishUploadSchema, notesSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, type Role, type Space, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
+import { finishUploadSchema, notesSchema, type PostInput, type PostWithVideo, postQuerySchema, postSchema, type Space, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { answer, type McpUser } from "@foundry/mcp";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { type Container, createContainer } from "../../container";
 import { checkRole } from "../http/require-space";
+import { folderTools } from "./folder-tools";
+import { inSpace, postId, type Within } from "./in-space";
 
 /** When a post goes out now, kept as it is: without a time it stays the draft or ready post it is, a future time stays, and one due goes now. */
 function whenOf({ publishAt, state }: PostWithVideo): When {
@@ -24,10 +26,7 @@ const inputOf = (post: PostWithVideo): PostInput => ({
   targets: post.targets.map(({ channelId, platform, settings }) => ({ channelId, platform, settings }) as PostInput["targets"][number]),
 });
 
-/** Which space a tool works in. */
-const inSpace = { space: z.string().optional().describe("The space's id, from list_spaces. Without it, the person's first one.") };
-
-const id = z.object({ ...inSpace, id: z.string().describe("The post's id, from list_posts.") });
+const id = postId;
 
 /** A video's length and size, as an agent tells them: the Worker cannot play the file. */
 const videoSize = {
@@ -94,8 +93,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
   let made: Promise<Container> | undefined;
   const app = () => (made ??= createContainer(env, env.APP_URL));
 
-  /** Answers with what `work` does in the space, if the person is in it with the role it takes, or above. */
-  const within = (space: string | undefined, least: Role, work: (container: Container, spaceId: string, found: Space) => Promise<unknown>) =>
+  const within: Within = (space, least, work) =>
     answer(async () => {
       const container = await app();
       const found = space ? await container.spaces.findFor(userId, space) : (await container.listSpaces.execute(userId))[0];
@@ -120,12 +118,14 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "list_posts",
     {
       description:
-        "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) every post without a time, waiting or failed, and those posted since. `stages` keeps only some, such as `draft,ready`, out of draft (an idea, only its title is needed), ready (complete, without a time), scheduled, posted and aside (set aside, left out unless asked for). Each has its channels' status and live links.",
+        "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) every post without a time, waiting or failed, and those posted since. `stages` keeps only some, such as `draft,ready`, out of draft (an idea, only its title is needed), ready (complete, without a time), scheduled, posted and aside (set aside, left out unless asked for). `folder` keeps one folder's, or with `unsorted` those in none. Each has its channels' status and live links.",
       inputSchema: postQuerySchema.extend(inSpace),
       annotations: read,
     },
     ({ space, ...query }) => within(space, "viewer", ({ listPosts }, spaceId) => listPosts.execute(spaceId, query)),
   );
+
+  folderTools(server, within);
 
   server.registerTool(
     "get_post",
@@ -233,19 +233,26 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "create_post",
     {
       description:
-        "Makes a post. A draft needs only a title, for an idea to finish later: write_notes then adds what it is about. One that is `ready`, goes out now or has a time needs everything: a video, an answer about AI, and a channel with its settings. Its video is a file from finish_upload (`videoId`), or a video at a public https address (`videoUrl`, MP4 or MOV, up to 1 GB), which Cadence downloads: then give its length and size. A thumbnail is a JPEG, as `thumbnailId` from start_upload or as `thumbnailUrl`. `when` is a draft, ready, aside (set aside), now, or a time in 5-minute steps.",
+        "Makes a post. A draft needs only a title, for an idea to finish later: write_notes then adds what it is about. One that is `ready`, goes out now or has a time needs everything: a video, an answer about AI, and a channel with its settings. Its video is a file from finish_upload (`videoId`), or a video at a public https address (`videoUrl`, MP4 or MOV, up to 1 GB), which Cadence downloads: then give its length and size. A thumbnail is a JPEG, as `thumbnailId` from start_upload or as `thumbnailUrl`. `when` is a draft, ready, aside (set aside), now, or a time in 5-minute steps. `folderId`, from list_folders, is optional.",
       inputSchema: z.object({
         ...inSpace,
         ...files,
+        folderId: z.string().optional(),
         ...z.object(details).partial().shape,
         title: details.title,
         when: whenSchema,
       }),
     },
-    ({ space, videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...post }) =>
+    ({ space, folderId, videoId, videoUrl, video, thumbnailId, thumbnailUrl, ...post }) =>
       within(space, "editor", async (container, spaceId, found) => {
+        const { manageFolders, getPost } = container;
+        // Before making the post, so that a wrong folder leaves nothing behind.
+        if (folderId) await manageFolders.check(spaceId, folderId);
         const given = await filesOf(container, spaceId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
-        return save(container, found, undefined, { ...post, ...given });
+        const made = await save(container, found, undefined, { ...post, ...given });
+        if (!folderId) return made;
+        await manageFolders.place(spaceId, made.id, folderId);
+        return getPost.execute(spaceId, made.id);
       }),
   );
 

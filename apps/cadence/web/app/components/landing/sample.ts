@@ -50,6 +50,7 @@ export const samplePosts = (): Post[] =>
     createdAt: new Date().toISOString(),
     publishAt: timeOf(sample),
     state: "ready",
+    folderId: null,
     targets: Object.entries(sample.channels).map(
       ([platform, status]) => ({ channelId: platform, platform, settings: {}, status, url: null, error: null, views: null }) as Post["targets"][number],
     ),

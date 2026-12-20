@@ -96,6 +96,8 @@ export type Post = Omit<PostInput, "when" | "targets"> & {
   /** When it goes out. Null until it has a time, and `state` then says how far it is. */
   publishAt: string | null;
   state: IdleState;
+  /** Null in no folder. Changed apart from the post, so saving one leaves it. */
+  folderId: string | null;
   targets: TargetState[];
 };
 
@@ -113,9 +115,10 @@ export const POSTS_PER_PAGE = 30;
  * Which posts to list: a page after the post with the id `after`, newest first, or every post that goes out
  * between `from` and `to`, for the calendar, or for the board every post that is not out everywhere yet and
  * those that went out from `postedSince` on. `stages` keeps only posts in those, such as "draft,posted".
- * Without it, those set aside are left out.
+ * Without it, those set aside are left out. `folder` keeps those in one folder, or in none with "unsorted".
  */
 export const postQuerySchema = z.object({
+  folder: z.string().min(1).optional(),
   after: z.string().optional(),
   from: z.iso.datetime({ offset: true }).optional(),
   to: z.iso.datetime({ offset: true }).optional(),

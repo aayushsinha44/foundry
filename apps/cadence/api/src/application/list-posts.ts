@@ -17,7 +17,7 @@ export class ListPosts {
     }
 
     // One more than fits, to know whether there is a page after this one.
-    const posts = await this.posts.list(spaceId, { after: query.after, stages: query.stages, size: this.pageSize + 1 });
+    const posts = await this.posts.list(spaceId, { ...query, size: this.pageSize + 1 });
     const shown = posts.slice(0, this.pageSize);
     return { posts: shown, next: posts.length > this.pageSize ? shown.at(-1)!.id : null };
   }
