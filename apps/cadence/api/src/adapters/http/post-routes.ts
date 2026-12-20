@@ -17,6 +17,12 @@ export const postRoutes = new Hono<AppEnv>()
   .put("/:id", validPost, async (c) =>
     c.json(await c.var.container.savePost.execute(c.var.user.id, c.req.param("id"), c.req.valid("json"))),
   )
+  .get("/:id/metrics", async (c) => c.json(await c.var.container.getMetrics.execute(c.var.user.id, c.req.param("id"))))
+  /** Asks each platform now, and saves what they say. */
+  .post("/:id/metrics", async (c) => {
+    await c.var.container.refreshMetrics.execute(c.var.user.id, c.req.param("id"));
+    return c.body(null, 204);
+  })
   .post("/:id/retry", async (c) => {
     await c.var.container.retryPost.execute(c.var.user.id, c.req.param("id"));
     return c.body(null, 204);

@@ -38,6 +38,10 @@ export default function Privacy() {
             <strong>What happened to each post:</strong> the platform's id for it, or the error it gave.
           </li>
           <li>
+            <strong>How each post does:</strong> its totals on YouTube and Instagram, such as views, watch
+            time, likes and comments, read when you ask. Never who watched, or what they wrote.
+          </li>
+          <li>
             <strong>Agents you allow:</strong> the name an AI agent gave itself, where it receives its
             access, and its tokens, stored only as hashes. Its access ends 30 days after you allowed it, or when you disconnect it on the Agents page.
           </li>
@@ -45,8 +49,8 @@ export default function Privacy() {
       </LegalSection>
       <LegalSection title="How it is used">
         <p>
-          Only to run Cadence: to sign you in, to publish what you scheduled at the time you chose, and
-          to send you emails about your account, such as the one that confirms your address.
+          Only to run Cadence: to sign you in, to publish what you scheduled at the time you chose, to
+          show you how it does, and to send you emails about your account, such as the one that confirms your address.
         </p>
         <p>
           There are no ads, no analytics and no tracking. Nothing is sold. The only cookie is the one
@@ -72,7 +76,8 @@ export default function Privacy() {
       </LegalSection>
       <LegalSection title="YouTube and Google">
         <p>
-          Cadence uses YouTube API Services to upload videos to the channel you connect. By connecting a
+          Cadence uses YouTube API Services to upload videos to the channel you connect, and to read their
+          statistics from YouTube and YouTube Analytics. By connecting a
           channel you agree to the{" "}
           <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>, and Google's{" "}
           <a href="https://policies.google.com/privacy">Privacy Policy</a> applies to what YouTube
@@ -83,8 +88,8 @@ export default function Privacy() {
           <a href="https://developers.google.com/terms/api-services-user-data-policy">
             Google API Services User Data Policy
           </a>
-          , including its Limited Use requirements. It is used only to post what you scheduled, and
-          is never shared or used for anything else.
+          , including its Limited Use requirements. It is used only to post what you scheduled and
+          to show you how it does, and is never shared or used for anything else.
         </p>
         <p>
           You can remove Cadence's access at any time in your{" "}
@@ -94,14 +99,15 @@ export default function Privacy() {
       <LegalSection title="Instagram, Facebook and Meta">
         <p>
           Cadence uses the Instagram API, through Meta's sign-in, to publish Reels to the professional
-          accounts you share with it. You can remove its access at any time in Facebook, under{" "}
+          accounts you share with it, and to read those Reels' statistics. You can remove its access at any time in Facebook, under{" "}
           <strong>Settings & privacy → Settings → Business integrations</strong>, or
           in Instagram, under <strong>Settings → Website permissions → Apps and websites</strong>.
         </p>
       </LegalSection>
       <LegalSection title="How long it is kept, and deleting it">
         <p>
-          Your account and what you scheduled are kept until you ask for them to be deleted. A video is
+          Your account and what you scheduled are kept until you ask for them to be deleted. A post's
+          statistics are deleted with the post, or when you unlink its channel. A video is
           deleted from storage once it is posted to every channel it was for, and only its thumbnail
           is kept. The owner may delete any
           account or data at any time, as the app is not a service.

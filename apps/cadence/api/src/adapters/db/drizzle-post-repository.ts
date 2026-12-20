@@ -1,22 +1,35 @@
 import type { Post, PostInput, PostQuery, Stage, Target, TargetState } from "@cadence/shared";
-import { and, desc, eq, exists, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, notExists, or, sql } from "drizzle-orm";
+import { and, desc, eq, exists, getTableColumns, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, notExists, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { PostRepository } from "../../application/ports/post-repository";
 import type { Db } from "./db";
-import { posts, postTargets } from "./schema";
+import { deleteMetrics } from "./delete-metrics";
+import { postMetrics, posts, postTargets } from "./schema";
 
 type PostRow = typeof posts.$inferSelect;
 
 /** The order the channels were chosen in: SQLite keeps rows in the order they were added. */
 const chosenOrder = sql`${postTargets}.rowid`;
-type TargetRow = typeof postTargets.$inferSelect;
+
+/** A post's channels, each with its views when they were last read. */
+const selectTargets = (db: Db) =>
+  db
+    .select({
+      ...getTableColumns(postTargets),
+      views: sql<number | null>`(
+        select json_extract(${postMetrics.metrics}, '$.views') from ${postMetrics}
+        where ${postMetrics.targetId} = ${postTargets}.id order by ${postMetrics.day} desc limit 1
+      )`,
+    })
+    .from(postTargets);
+type TargetRow = Awaited<ReturnType<typeof selectTargets>>[number];
 
 const toPost = ({ userId, createdAt, updatedAt, publishAt, ...row }: PostRow, targets: TargetRow[]): Post => ({
   ...row,
   createdAt: createdAt.toISOString(),
   publishAt: publishAt?.toISOString() ?? null,
   targets: targets.map(
-    ({ channelId, platform, settings, status, url, error }) => ({ channelId, platform, settings, status, url, error }) as TargetState,
+    ({ channelId, platform, settings, status, url, error, views }) => ({ channelId, platform, settings, status, url, error, views }) as TargetState,
   ),
 });
 
@@ -44,7 +57,7 @@ export class DrizzlePostRepository implements PostRepository {
     const ids = rows.map(({ id }) => id);
     const parts = Array.from({ length: Math.ceil(ids.length / 90) }, (_, i) => ids.slice(i * 90, i * 90 + 90));
     const targets = (
-      await Promise.all(parts.map((part) => this.db.select().from(postTargets).where(inArray(postTargets.postId, part)).orderBy(chosenOrder)))
+      await Promise.all(parts.map((part) => selectTargets(this.db).where(inArray(postTargets.postId, part)).orderBy(chosenOrder)))
     ).flat();
     return rows.map((row) => toPost(row, targets.filter((target) => target.postId === row.id)));
   }
@@ -83,7 +96,7 @@ export class DrizzlePostRepository implements PostRepository {
   async find(userId: string, id: string) {
     const [[row], targets] = await Promise.all([
       this.db.select().from(posts).where(and(eq(posts.userId, userId), eq(posts.id, id))),
-      this.db.select().from(postTargets).where(eq(postTargets.postId, id)).orderBy(chosenOrder),
+      selectTargets(this.db).where(eq(postTargets.postId, id)).orderBy(chosenOrder),
     ]);
     return row && toPost(row, targets);
   }
@@ -125,6 +138,7 @@ export class DrizzlePostRepository implements PostRepository {
 
   async delete(id: string) {
     await this.db.batch([
+      deleteMetrics(this.db, eq(postTargets.postId, id)),
       this.db.delete(postTargets).where(eq(postTargets.postId, id)),
       this.db.delete(posts).where(eq(posts.id, id)),
     ]);

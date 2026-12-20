@@ -1,0 +1,52 @@
+import { and, asc, eq, isNotNull } from "drizzle-orm";
+import type { MetricsRepository, PublishedTarget } from "../../application/ports/metrics-repository";
+import type { Reading } from "../../application/ports/metrics-source";
+import type { Db } from "./db";
+import { postMetrics, posts, postTargets } from "./schema";
+
+const published = {
+  id: postTargets.id,
+  channelId: postTargets.channelId,
+  platform: postTargets.platform,
+  externalId: postTargets.externalId,
+};
+
+const isPublished = and(eq(postTargets.status, "published"), isNotNull(postTargets.externalId));
+
+export class DrizzleMetricsRepository implements MetricsRepository {
+  constructor(private db: Db) {}
+
+  async publishedOn(userId: string, postId: string) {
+    const rows = await this.db
+      .select(published)
+      .from(postTargets)
+      .innerJoin(posts, eq(posts.id, postTargets.postId))
+      .where(and(eq(posts.userId, userId), eq(posts.id, postId), isPublished));
+    return rows as PublishedTarget[];
+  }
+
+  async save(targetId: string, { metrics, note }: Reading, readAt: Date) {
+    const values = { metrics, note, readAt };
+    await this.db
+      .insert(postMetrics)
+      .values({ targetId, day: readAt.toISOString().slice(0, 10), ...values })
+      .onConflictDoUpdate({ target: [postMetrics.targetId, postMetrics.day], set: values });
+  }
+
+  async history(userId: string, postId: string) {
+    const [targets, rows] = await Promise.all([
+      this.publishedOn(userId, postId),
+      this.db
+        .select({ targetId: postMetrics.targetId, day: postMetrics.day, readAt: postMetrics.readAt, metrics: postMetrics.metrics, note: postMetrics.note })
+        .from(postMetrics)
+        .innerJoin(postTargets, eq(postTargets.id, postMetrics.targetId))
+        .where(eq(postTargets.postId, postId))
+        .orderBy(asc(postMetrics.day)),
+    ]);
+    return targets.map(({ id, channelId, platform }) => ({
+      channelId,
+      platform,
+      days: rows.filter(({ targetId }) => targetId === id).map(({ targetId: _, readAt, ...day }) => ({ ...day, readAt: readAt.toISOString() })),
+    }));
+  }
+}

@@ -9,6 +9,7 @@ export * from "./button";
 export * from "./card";
 export * from "./charts/bar-list";
 export * from "./charts/donut";
+export * from "./charts/line-chart";
 export * from "./charts/split-bar";
 export * from "./check-field";
 export * from "./chip";

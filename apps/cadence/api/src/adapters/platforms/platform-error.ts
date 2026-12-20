@@ -5,10 +5,14 @@ type Body = {
   error_description?: string;
 };
 
-/** Turns a platform's refusal into a `PublishError`: revoked access, worth retrying, or failed for good. */
-export async function platformError(response: Response, platform: string) {
+/** Meta's codes for too many requests, which it sends as a refusal. */
+const META_LIMITS = [4, 17, 32, 613, 80002];
+
+/** Turns a platform's refusal of `what` into a `PublishError`: revoked access, worth retrying, or failed for good. */
+export async function platformError(response: Response, platform: string, what = "the post") {
   const text = await response.text();
-  console.error(platform, response.url, response.status, text);
+  // Without its query, which can hold a token.
+  console.error(platform, response.url.split("?")[0], response.status, text);
   const body = (() => {
     try {
       return JSON.parse(text) as Body;
@@ -23,17 +27,22 @@ export async function platformError(response: Response, platform: string) {
   if (response.status === 401 || error?.code === 190 || body.error === "invalid_grant") {
     return new PublishError("revoked", `${platform} no longer lets Cadence post to this channel. Link it again on the Channels page.`);
   }
+  // Only posting is tried again by itself.
+  const again = what === "the post" ? "Cadence tries again" : "Try again";
   if (error?.errors?.some(({ reason }) => reason === "quotaExceeded")) {
-    return new PublishError("retry", `${platform}'s daily upload limit is used up. Cadence tries again later.`);
+    return new PublishError("retry", `${platform}'s daily limit is used up. ${again} later.`);
+  }
+  if (error?.code && META_LIMITS.includes(error.code)) {
+    return new PublishError("retry", `${platform} had too many requests this hour. ${again} later.`);
   }
   if (response.status === 429 || response.status >= 500) {
-    return new PublishError("retry", `${platform} did not answer (${message}). Cadence tries again.`);
+    return new PublishError("retry", `${platform} did not answer (${message}). ${again}${what === "the post" ? "" : " later"}.`);
   }
-  return new PublishError("failed", `${platform} refused the post: ${message}`);
+  return new PublishError("failed", `${platform} refused ${what}: ${message}`);
 }
 
 /** The answer, or a `PublishError` saying why the platform refused. */
-export async function answerOf<T>(response: Response, platform: string): Promise<T> {
-  if (!response.ok) throw await platformError(response, platform);
+export async function answerOf<T>(response: Response, platform: string, what?: string): Promise<T> {
+  if (!response.ok) throw await platformError(response, platform, what);
   return response.json<T>();
 }

@@ -65,8 +65,8 @@ export type Target = z.infer<typeof targetSchema>;
 export const targetStatuses = ["draft", "scheduled", "posting", "processing", "published", "failed"] as const;
 export type TargetStatus = (typeof targetStatuses)[number];
 
-/** A post on one channel, with how far it got: its live address once published, or why it failed. */
-export type TargetState = Target & { status: TargetStatus; url: string | null; error: string | null };
+/** A post on one channel, with how far it got: its live address and latest views once published, or why it failed. */
+export type TargetState = Target & { status: TargetStatus; url: string | null; error: string | null; views: number | null };
 
 export type Post = Omit<PostInput, "when" | "targets"> & {
   id: string;

@@ -5,4 +5,4 @@ export const SOURCE_URL = "https://github.com/aayushsinha44/foundry";
 export const CONTACT_EMAIL = "hello@aayushsinha.me";
 
 /** When the terms and privacy policy last changed. */
-export const LEGAL_UPDATED = "17 December 2026";
+export const LEGAL_UPDATED = "20 December 2026";

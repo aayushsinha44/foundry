@@ -17,7 +17,7 @@ In the Instagram app, open **Settings and activity → Account type and tools �
 ## 3. Set up the login configuration
 
 1. Open **Instagram → API setup with Unified login**, then **1. Configure your app**.
-2. Use a configuration labelled **Instagram Login Compatible**, or create one. It needs at least `instagram_basic` and `instagram_content_publish`, and **Instagram account** as the business asset. The default one also asks for messages, comments and ad accounts: you can remove those with **Edit**.
+2. Use a configuration labelled **Instagram Login Compatible**, or create one. It needs at least `instagram_basic`, `instagram_content_publish` and `instagram_manage_insights` (for metrics), and **Instagram account** as the business asset. The default one also asks for messages, comments and ad accounts: you can remove those with **Edit**.
 3. Choose **Use this configuration**, and under **Redirect URL** add exactly, then **Save**:
 
    ```
@@ -57,8 +57,13 @@ Open **Channels → Link Instagram**, sign in, and choose your Instagram account
 - The cover is the post's thumbnail, sent as a JPEG of 8 MB at most. Without one, Instagram uses the first frame.
 - "Made or changed with AI" is sent as Instagram's AI label (`is_ai_generated`). Instagram has no setting for content made for kids.
 
+## Metrics
+
+If the configuration did not have `instagram_manage_insights`, add it with **Edit** (step 3), check that the redirect URL and the Configuration ID are still the same, then link the account again on Cadence's Channels page. Instagram's numbers can be up to 48 hours behind.
+
 ## If something goes wrong
 
+- **"Instagram refused the metrics":** the configuration is missing `instagram_manage_insights`, or the account was linked before it was added. See Metrics above.
 - **"Invalid platform app" or "Sorry, this page isn't available":** Cadence is not using Unified Login, or the App ID in the secret store is not this app's. Check step 5.
 - **The redirect URL resets on save:** press Enter after pasting it so it becomes a tag, then save. It belongs in the configuration (step 3), not under Facebook Login settings or App settings.
 - **"URL blocked" or a redirect error:** the Redirect URL in step 3 is missing or different. Check there is no trailing `/`.
