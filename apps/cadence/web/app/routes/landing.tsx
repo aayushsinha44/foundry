@@ -17,7 +17,7 @@ export const meta: Route.MetaFunction = () => [
   {
     name: "description",
     content:
-      "Upload a video once, choose your YouTube channels and Instagram accounts, and post it now or at a time. See it all in a calendar, with each post's live link. Works with AI tools through MCP.",
+      "Plan ideas in folders, upload a video once, and post it to your YouTube channels and Instagram accounts now or at a time. See it in a calendar and a board, see how each post does, and work on it with your team. Works with AI tools through MCP.",
   },
 ];
 
@@ -43,9 +43,9 @@ export default function Landing() {
               Your Shorts and Reels, posted everywhere, on time
             </h1>
             <p className="max-w-lg text-lg text-pretty text-muted">
-              Upload a video once, write what goes with it, and choose your YouTube channels and
-              Instagram accounts. Post it now, or pick a time, and {APP_NAME} posts it, then shows you
-              the live links. Do it here, or from the AI tool you like.
+              Plan your ideas, upload a video once, and choose your YouTube channels and Instagram
+              accounts. Post it now, or pick a time, and {APP_NAME} posts it, then shows you how it
+              does. Do it alone or with your team, here or from the AI tool you like.
             </p>
             <div className="max-w-xs space-y-3">
               <GoogleButton />
