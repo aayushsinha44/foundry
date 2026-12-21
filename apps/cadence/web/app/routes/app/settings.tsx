@@ -7,6 +7,7 @@ import { PeopleCard } from "../../components/people/people-card";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { apiOf, pathIn, useSpace } from "../../lib/space";
+import { useUser } from "../../lib/user";
 import type { Route } from "./+types/settings";
 
 export const meta: Route.MetaFunction = () => titleOf("Settings");
@@ -39,6 +40,7 @@ async function changePeople(spaceId: string, form: FormData) {
 export default function Settings({ loaderData: people, actionData }: Route.ComponentProps) {
   const space = useSpace()!;
   const isOwner = space.role === "owner";
+  const me = useUser().id;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -53,7 +55,7 @@ export default function Settings({ loaderData: people, actionData }: Route.Compo
           {isOwner && <SubmitButton>Save name</SubmitButton>}
         </Form>
       </Card>
-      <PeopleCard people={people} isOwner={isOwner} />
+      <PeopleCard people={people} isOwner={isOwner} me={me} />
       {isOwner && <DeleteSpace space={space} />}
       <Outlet />
     </div>

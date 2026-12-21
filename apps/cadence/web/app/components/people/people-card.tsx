@@ -2,14 +2,12 @@ import { type People, type Role, roleLabels, roles } from "@cadence/shared";
 import { Avatar, buttonClass, Card, Chip, ConfirmButton, FilterSelect } from "@foundry/ui";
 import { UserPlus } from "lucide-react";
 import { Form, Link, useSubmit } from "react-router";
-import { useUser } from "../../lib/user";
 import { InviteRow } from "./invite-row";
 
 const roleOptions = roles.map((role) => ({ value: role, label: roleLabels[role].label }));
 
-/** Who is in the space and what each can do. Its owners change that, and everyone else can leave. */
-export function PeopleCard({ people: { members, invites }, isOwner }: { people: People; isOwner: boolean }) {
-  const me = useUser().id;
+/** Who is in the space and what each can do. Its owners change that, and everyone else can leave. `me` is the signed-in person's id. */
+export function PeopleCard({ people: { members, invites }, isOwner, me }: { people: People; isOwner: boolean; me: string }) {
   const submit = useSubmit();
   const setRole = (userId: string, role: string) => submit({ intent: "role", userId, role }, { method: "post" });
 
