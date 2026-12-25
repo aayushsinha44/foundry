@@ -16,7 +16,11 @@ import { pageScript } from "./lib/page-script";
 import type { Route } from "./+types/root";
 import "./app.css";
 
-export const links: LinksFunction = () => [{ rel: "icon", href: "/icons/icon.svg", type: "image/svg+xml" }];
+export const links: LinksFunction = () => [
+  { rel: "manifest", href: "/manifest.webmanifest" },
+  { rel: "icon", href: "/icons/icon.svg", type: "image/svg+xml" },
+  { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
+];
 
 /** Pages give their own title. */
 export const meta: MetaFunction = () => [{ title: APP_NAME }];
@@ -31,6 +35,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#0f766e" />
+        <meta name="apple-mobile-web-app-title" content={APP_NAME} />
         <Meta />
         <Links />
       </head>

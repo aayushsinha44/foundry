@@ -67,7 +67,7 @@ export default function Landing() {
         <section className="flex flex-col items-center gap-4 rounded-2xl bg-brand-soft px-6 py-12 text-center">
           <h2 className="text-2xl font-semibold tracking-tight text-balance">Your next post, ready in a minute</h2>
           <p className="max-w-md text-pretty text-muted">
-            A personal project, free to use. Want your data to stay yours? The code is public, so you can run your own.
+            Add it to your phone's home screen, and it opens like an app. A personal project, free to use. Want your data to stay yours? The code is public, so you can run your own.
           </p>
           <div className="w-full max-w-xs">
             <GoogleButton />

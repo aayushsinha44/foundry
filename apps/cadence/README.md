@@ -15,6 +15,7 @@ Cadence plans and schedules Reels and Shorts, on your own or with other people. 
 - **Spaces:** keep each brand's channels, posts and people apart, and switch between them.
 - **People:** invite others to a space by link or email, with a [role](#roles).
 - **AI tools:** [agents](#agents) can do most of this for you.
+- **On your phone:** add it to your home screen, and it opens like an app. It needs a connection.
 - **Sign in** with Google, or with an email and password.
 
 It does not edit videos, post to other platforms, or read metrics by itself.

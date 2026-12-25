@@ -1,6 +1,6 @@
 # Cadence
 
-Schedules Reels and Shorts to YouTube and Instagram, at https://cadence.aayushsinha.me. Its name is set in `web/app/lib/app-name.ts`. See [README.md](README.md) for setup and commands, and the [root guide](../../AGENTS.md) for the rules every app follows.
+Schedules Reels and Shorts to YouTube and Instagram, at https://cadence.aayushsinha.me. Its name is set in `web/app/lib/app-name.ts` and the web manifest. See [README.md](README.md) for setup and commands, and the [root guide](../../AGENTS.md) for the rules every app follows.
 
 Paths here are from this folder. Cadence is built like Folio: read [Folio's guide](../folio/AGENTS.md) for the API's layers, the web app and the design rules, which apply here too. This file has only what differs.
 
@@ -38,6 +38,7 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - **Instagram links with the Instagram API with Unified Login,** which Meta gives new apps in place of Instagram Login: Facebook Login for Business with the configuration in `INSTAGRAM_CONFIG_ID` (`api/wrangler.jsonc`), which holds the permissions and the redirect URL. It returns a system-user token for the accounts the user shared (`/me/assigned_instagram_accounts`), which publishes to them through `graph.facebook.com`. No Facebook Page is needed. The Meta app stays in development mode, for Instagram accounts added as testers.
 
 - **MCP server for agents** at `/mcp`, following the root guide's pattern. Its tools are in `api/src/adapters/mcp/tools.ts`, each with an optional `space`, the person's first one without it: list spaces, list channels, list posts (pages, a range as the calendar, or the board), get, create, update, reschedule (which also posts now), retry, delete, and get or refresh metrics. They call the same use cases as the app, and answer with the post as it now is. An agent sends a file the way the browser does, in parts: `start_upload` gives one signed address per 20 MB part (`HmacUploadLinks`, 6 hours, under its own key so a download link is no upload link), each part is a `PUT` to its address with no sign-in, and `finish_upload` joins them. `create_post` takes the file's `videoId`, or a video at a public address as `videoUrl`, which `ImportMedia` downloads through the same steps. The Worker's `global_fetch_strictly_public` flag keeps that download to public addresses. Sign-in comes back to `?next=`, so an agent's sign-in returns to `/authorize`.
+- **Installable as an app on phones.** Online only: no offline storage or sync.
 
 ## Tests
 
@@ -52,7 +53,7 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - The post form is a full page, not a modal as Folio's rule asks: going back closes a modal, which would stop an upload in progress.
 - Every click answers at once: another page shows `PageSkeleton` while its data loads (`useOpening` in `routes/app/layout.tsx`), with the loading bar at the top.
 
-- Cadence's brand colours replace the shared ones in `web/app/app.css`. They are also in `root.tsx` and `web/public/icons/icon.svg`.
+- Cadence's brand colours replace the shared ones in `web/app/app.css`. They are also in `root.tsx`, the web manifest and `web/public/icons/icon.svg`, which the PNG icons are made from.
 - **Each platform shows as its app icon** (`PlatformLogo`): YouTube's red box with a white play button, Instagram's gradient square with a white camera, beside its name, on a channel's picture, on a post's status, and on Link buttons. Around them, only the app's own colours: no red or pink buttons or backgrounds, which looked forced.
 - **Posts are upright tiles,** as Shorts and Reels are (`PostGrid`): three across on a phone, each with a logo and status icon per channel, and when it went or goes out. The home grid shows 30 at a time, paged by cursor (`?after=`, `CursorPages`), never by offset. The stages above it filter the grid, any of them together (`?stages=draft,posted`), and none chosen shows all but those set aside. What each means is `stageOf` in `shared/src/stage.ts`, the same as on the board.
 - **The landing page shows the app's own components** with made-up posts and folders (`components/landing/sample.ts`, pictures in `web/public/landing`), metrics and people (`sample-metrics.tsx`, `sample-people.tsx`), so it changes with the app. Their thumbnails come through `FileUrl`. A new feature gets a part of it.
