@@ -16,8 +16,8 @@ export function FoundryCard() {
           </div>
         </div>
         <p className="max-w-2xl text-pretty">
-          Foundry is where I build and run my own apps. Each has its own Workers, database and pages, and they share
-          sign-in, emails, the interface and the infrastructure. All of the code is open, including this site's.
+          Foundry is where I build and run my own apps. Each has its own Workers and pages, and they share building
+          blocks such as sign-in, emails, the interface and the infrastructure. All of the code is open, including this site's.
         </p>
         <div className="flex flex-wrap gap-2">
           <a href={FOUNDRY.url} className={buttonClass()}>

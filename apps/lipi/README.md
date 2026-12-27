@@ -2,7 +2,7 @@
 
 **Learn a language from its first letter: how it looks, how it sounds and what it means.**
 
-Lipi means script. It starts with Kannada, and is made for more languages. It will run at lipi.aayushsinha.me.
+Lipi means script. It starts with Kannada, and is made for more languages. It runs at [lipi.aayushsinha.me](https://lipi.aayushsinha.me).
 
 ## What you can do
 
