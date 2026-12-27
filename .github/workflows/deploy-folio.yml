@@ -18,6 +18,9 @@ on:
       - ".github/workflows/deploy-folio.yml"
   workflow_dispatch:
 
+# One run at a time, checks included, so that an older commit never deploys over a newer one.
+concurrency: deploy-folio
+
 permissions:
   contents: read
 
@@ -31,7 +34,6 @@ jobs:
     runs-on: ubuntu-latest
     # Holds the secrets, and gives them only to main.
     environment: production
-    concurrency: deploy-folio
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
