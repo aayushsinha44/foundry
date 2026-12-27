@@ -11,6 +11,7 @@ Lipi means script. It starts with Kannada, and is made for more languages. It wi
 - **Sentences and grammar:** ten things to say when meeting someone, and how a sentence is put together.
 - **Quizzes:** each lesson ends with one. 70% passes it. Nothing is locked.
 - **Offline:** add it to your home screen, and lessons you have opened work without a connection.
+- **Start over:** reset one lesson, or everything.
 - **No account:** progress is kept on the device, and is lost if the browser's data is cleared.
 
 | Stage | What it teaches | |

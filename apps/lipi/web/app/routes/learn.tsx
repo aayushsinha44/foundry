@@ -3,6 +3,7 @@ import { findLanguage, lessonsOf } from "../content";
 import { stages } from "../content/stages";
 import { LessonCard } from "../components/lesson-card";
 import { ProgressSummary } from "../components/progress-summary";
+import { ResetButton } from "../components/reset-button";
 import { APP_NAME } from "../lib/app-name";
 import { progressKey, useProgress } from "../lib/progress";
 import type { Route } from "./+types/learn";
@@ -47,6 +48,11 @@ export default function Learn({ params }: Route.ComponentProps) {
             ))}
           </section>
         ))}
+        <ResetButton
+          label="Reset everything"
+          title="Reset everything?"
+          text="This clears your results in every lesson on this device. It cannot be undone."
+        />
       </main>
     </>
   );
