@@ -22,6 +22,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - **DRY:** look for existing code before writing new code. Follow the pattern already used for the same problem.
 - **Libraries:** code used by more than one project, and reusable UI components, go in a package under `packages/`.
 - **Tooling:** run tasks through moon and prefer its toolchains and shared tasks over custom scripts.
+- **Fast tests:** slow tests are not acceptable. When one is slow or times out, find what makes it slow, then fix it, split it, or replace it with faster ones. Never raise the timeout. API tests use the in-memory database of `@foundry/testing`, not Miniflare's D1.
 - TypeScript everywhere. Use current stable versions, and note the reason when pinning an older one.
 - Add a dependency, tool or config file only if it earns its place. No Docker: everything runs as local processes.
 

@@ -23,6 +23,7 @@ A home for my apps on Cloudflare. They live in one repository, share their build
 | `packages/api` | What every API shares: errors the user can be told about (`@foundry/api`) |
 | `packages/validation` | Checking form values with a schema (`@foundry/validation`) |
 | `packages/mcp` | An MCP server for agents, who sign in through the browser with OAuth (`@foundry/mcp`) |
+| `packages/testing` | An in-memory stand-in for D1, for fast API tests (`@foundry/testing`) |
 | `infra` | Terraform: what each app needs in Cloudflare |
 | `docs` | One-time setup for the repository, and email for every app |
 | `.github` | Checks, the Terraform pipeline and one deploy per app |

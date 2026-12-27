@@ -10,6 +10,8 @@ tasks:
     script: "wrangler types && react-router typegen"
     inputs: ["*.config.ts", "app/routes.ts", "app/routes/**/*"]
     outputs: [".react-router"]
+  test:
+    command: "vitest run"
   build:
     script: "react-router build && node scripts/finish-build.ts"
     outputs: ["build"]

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { createTestDatabase } from "@foundry/testing";
 import { getPlatformProxy } from "wrangler";
 import worker from "../src";
 
@@ -12,17 +12,13 @@ export async function createClient() {
   const platform = await getPlatformProxy<Env>({ persist: false });
   const env = {
     ...platform.env,
+    DB: createTestDatabase("migrations"),
     BETTER_AUTH_SECRET: secret("test-secret-that-is-32-characters-long"),
     GOOGLE_CLIENT_ID: secret("test-client-id"),
     GOOGLE_CLIENT_SECRET: secret("test-client-secret"),
     EMAIL: { send },
     EMAIL_LIMIT: { limit: async () => ({ success: true }) },
   } as unknown as Env;
-
-  for (const file of readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort()) {
-    const statements = readFileSync(`migrations/${file}`, "utf8").split("--> statement-breakpoint");
-    await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
-  }
 
   let requests = 0;
   type Options = { method?: string; body?: object | Uint8Array; cookie?: string; headers?: Record<string, string> };
