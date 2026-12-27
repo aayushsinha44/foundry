@@ -31,14 +31,14 @@ export const apps: App[] = [
   },
   {
     name: "Lipi",
-    tagline: "Learn a language from its first letter.",
+    tagline: "Learn a new language, one step at a time.",
     url: "https://lipi.aayushsinha.me",
     source: `${REPOSITORY}/tree/main/apps/lipi`,
     icon: "/apps/lipi.svg",
     points: [
-      "Kannada first: all 49 letters, first words, sentences and grammar",
+      "The same clear path for each: letters, words, sentences and grammar",
       "Sounds to hear, photos to see and a short quiz in each lesson",
-      "No account, and lessons you have opened work offline",
+      "Kannada today, with more Indian and international languages planned",
     ],
   },
 ];

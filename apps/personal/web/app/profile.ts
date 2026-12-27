@@ -21,7 +21,7 @@ export const foundryApps: Project[] = [
   },
   {
     name: "Lipi",
-    about: "Learn a language from its first letter, with sounds, photos and short quizzes. Kannada is the first.",
+    about: "A structured way to learn languages, Indian and international, from the first letter to full sentences.",
     url: "https://lipi.aayushsinha.me",
   },
 ];

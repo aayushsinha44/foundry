@@ -8,7 +8,7 @@ A home for my apps on Cloudflare. They live in one repository, share their build
 |---|---|---|
 | [Folio](apps/folio/README.md) | Track expenses with the people you share them with, set budgets and see where the money goes | [folio.aayushsinha.me](https://folio.aayushsinha.me) |
 | [Cadence](apps/cadence/README.md) | Schedule Reels and Shorts, and have them posted to YouTube and Instagram | [cadence.aayushsinha.me](https://cadence.aayushsinha.me) |
-| [Lipi](apps/lipi/README.md) | Learn a language from its first letter, starting with Kannada | [lipi.aayushsinha.me](https://lipi.aayushsinha.me) |
+| [Lipi](apps/lipi/README.md) | A structured way to learn languages, Indian and international, one step at a time | [lipi.aayushsinha.me](https://lipi.aayushsinha.me) |
 | [Personal site](apps/personal/README.md) | The owner's own site | [aayushsinha.me](https://aayushsinha.me) |
 | [Foundry page](apps/foundry/README.md) | The front page of this repository, with its apps | [foundry.aayushsinha.me](https://foundry.aayushsinha.me) |
 

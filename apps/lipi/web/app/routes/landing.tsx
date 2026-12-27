@@ -1,5 +1,6 @@
 import { buttonClass, FeatureGrid, SiteHeader, Steps } from "@foundry/ui";
 import { Link } from "react-router";
+import { LanguageSection } from "../components/landing/language-section";
 import { LetterPad } from "../components/landing/letter-pad";
 import { StagePath } from "../components/landing/stage-path";
 import { features, steps } from "../components/landing/text";
@@ -9,15 +10,15 @@ import { languages } from "../content";
 import { APP_NAME } from "../lib/app-name";
 import type { Route } from "./+types/landing";
 
-/** The language the page shows. */
-const language = languages[0]!;
-const start = `/learn/${language.code}`;
+/** The language of the examples. */
+const example = languages[0]!;
+const START = "/learn";
 
 export const meta: Route.MetaFunction = () => [
-  { title: `${APP_NAME}: learn ${language.name} from its first letter` },
+  { title: `${APP_NAME}: learn a language step by step` },
   {
     name: "description",
-    content: `Learn to read and speak ${language.name}: letters and their sounds, words with photos, sentences and grammar. Free, with no account.`,
+    content: "A structured way to learn a language: its letters and sounds, words with photos, sentences and grammar. Kannada is ready, and more Indian and international languages are planned. Free, with no account.",
   },
 ];
 
@@ -25,7 +26,7 @@ export default function Landing() {
   return (
     <>
       <SiteHeader name={APP_NAME}>
-        <Link to={start} className={buttonClass()}>
+        <Link to={START} className={buttonClass()}>
           Start
         </Link>
       </SiteHeader>
@@ -33,27 +34,28 @@ export default function Landing() {
         <section className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="space-y-6">
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Learn {language.name}, starting with its letters
+              Learn a new language, one step at a time
             </h1>
             <p className="max-w-lg text-lg text-pretty text-muted">
-              {APP_NAME} means script. Learn to read <span lang={language.code}>{language.nativeName}</span> letter by letter, then
-              your first words, sentences and grammar, in short lessons you can hear.
+              {APP_NAME} gives every language the same clear path: its letters and sounds, then your first words, sentences and
+              grammar, in short lessons you can hear.
             </p>
-            <Link to={start} className={buttonClass()}>
-              Start learning {language.name}
+            <Link to={START} className={buttonClass()}>
+              Start learning
             </Link>
             <p className="text-sm text-muted">Free, with no account.</p>
           </div>
-          <LetterPad language={language} />
+          <LetterPad language={example} />
         </section>
         <Steps steps={steps} />
-        <WordCards language={language} />
-        <StagePath language={language} />
+        <WordCards language={example} />
+        <StagePath language={example} />
+        <LanguageSection />
         <FeatureGrid title="Made to be easy to come back to" features={features} />
         <section className="flex flex-col items-center gap-4 rounded-2xl bg-brand-soft px-6 py-12 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight text-balance">Your first seven letters are waiting</h2>
-          <Link to={start} className={buttonClass()}>
-            Start learning {language.name}
+          <h2 className="text-2xl font-semibold tracking-tight text-balance">Your first letters are waiting</h2>
+          <Link to={START} className={buttonClass()}>
+            Start learning
           </Link>
         </section>
       </main>

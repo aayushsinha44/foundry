@@ -35,6 +35,8 @@ export type Language = {
   name: string;
   /** Its name in its own script. */
   nativeName: string;
+  /** The letter that stands for it on its tile. */
+  letter: string;
   /** What each stage has so far. A stage without units is still to come. */
   units: Partial<Record<StageId, Unit[]>>;
 };

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Lipi",
   "short_name": "Lipi",
-  "start_url": "/learn/kn",
+  "start_url": "/learn",
   "display": "standalone",
   "background_color": "#f8f8fb",
   "theme_color": "#2e7d32",

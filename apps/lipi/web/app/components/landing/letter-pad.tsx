@@ -39,7 +39,7 @@ export function LetterPad({ language }: { language: Language }) {
             </li>
           ))}
         </ul>
-        <p className="text-sm text-muted">Tap a letter to hear it.</p>
+        <p className="text-sm text-muted">These are {language.name} letters. Tap one to hear it.</p>
       </div>
     </Card>
   );

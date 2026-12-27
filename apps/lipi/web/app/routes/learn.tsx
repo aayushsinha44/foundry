@@ -1,4 +1,4 @@
-import { Chip, SiteHeader } from "@foundry/ui";
+import { BackLink, Chip, SiteHeader } from "@foundry/ui";
 import { findLanguage, lessonsOf } from "../content";
 import { stages } from "../content/stages";
 import { LessonCard } from "../components/lesson-card";
@@ -24,7 +24,10 @@ export default function Learn({ params }: Route.ComponentProps) {
     <>
       <SiteHeader name={APP_NAME} />
       <main className="mx-auto max-w-5xl space-y-12 px-4 py-8 sm:px-6 sm:py-10">
-        <ProgressSummary language={language} next={next} />
+        <div className="space-y-6">
+          <BackLink to="/learn" label="All languages" />
+          <ProgressSummary language={language} next={next} />
+        </div>
         {stages.map((stage) => (
           <section key={stage.id} className="space-y-6">
             <div className="space-y-1">
