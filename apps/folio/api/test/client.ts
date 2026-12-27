@@ -1,4 +1,4 @@
-import { createTestDatabase } from "@foundry/testing";
+import { createTestDatabase, nextMillisecond } from "@foundry/testing";
 import { getPlatformProxy } from "wrangler";
 import worker from "../src";
 
@@ -27,8 +27,9 @@ export async function createClient() {
   // As Cloudflare would call the Worker, through the MCP sign-in in front of the API.
   const context = { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext;
 
-  const request = (path: string, { method, body, cookie = "", headers }: Options = {}) =>
-    worker.fetch(
+  const request = (path: string, { method, body, cookie = "", headers }: Options = {}) => {
+    nextMillisecond();
+    return worker.fetch(
       new Request(`${origin}${path}`, {
         method: method ?? (body ? "POST" : "GET"),
         headers: {
@@ -44,6 +45,7 @@ export async function createClient() {
       env,
       context,
     );
+  };
 
   /** Creates a user and returns a function that makes requests as them. */
   const signUp = async (name: string) => {

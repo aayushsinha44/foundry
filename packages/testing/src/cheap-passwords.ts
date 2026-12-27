@@ -6,6 +6,8 @@ import { syncBuiltinESMExports } from "node:module";
  * Here they are hashed the same way, with the least work.
  */
 const scrypt = crypto.scrypt;
-crypto.scrypt = ((password: string, salt: string, length: number, options: crypto.ScryptOptions, done: Parameters<typeof scrypt>[3]) =>
-  scrypt(password, salt, length, { ...options, N: 2 }, done)) as typeof scrypt;
+const cheap = (password: string, salt: string, length: number, options: crypto.ScryptOptions, done: (failure: Error | null, key: Buffer) => void) =>
+  scrypt(password, salt, length, { ...options, N: 2 }, done);
+
+crypto.scrypt = cheap as unknown as typeof scrypt;
 syncBuiltinESMExports();
