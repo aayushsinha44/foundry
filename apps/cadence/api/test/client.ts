@@ -1,10 +1,12 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { createTestDatabase, nextMillisecond } from "@foundry/testing";
 import { vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
 import worker from "../src";
 import type { PublishMessage } from "../src/application/ports/publish-queue";
 
 const origin = "http://localhost";
+/** Counted for all files together, as they share the login rate limit. */
+let requests = 0;
 const secret = (value: string) => ({ get: async () => value });
 
 /** Calls the API against an empty, migrated database. Nothing is saved to disk. */
@@ -15,6 +17,7 @@ export async function createClient() {
   const platform = await getPlatformProxy<Env>({ persist: false });
   const env = {
     ...platform.env,
+    DB: createTestDatabase("migrations"),
     BETTER_AUTH_SECRET: secret("test-secret-that-is-32-characters-long"),
     GOOGLE_CLIENT_ID: secret("test-client-id"),
     GOOGLE_CLIENT_SECRET: secret("test-client-secret"),
@@ -30,19 +33,14 @@ export async function createClient() {
     },
   } as unknown as Env;
 
-  for (const file of readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort()) {
-    const statements = readFileSync(`migrations/${file}`, "utf8").split("--> statement-breakpoint");
-    await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
-  }
-
-  let requests = 0;
   type Options = { method?: string; body?: object | Uint8Array; cookie?: string; headers?: Record<string, string> };
 
   /** As Cloudflare would call the Worker, through the MCP sign-in in front of the API. */
   const context = { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext;
 
-  const request = (path: string, { method, body, cookie = "", headers }: Options = {}) =>
-    worker.fetch(
+  const request = (path: string, { method, body, cookie = "", headers }: Options = {}) => {
+    nextMillisecond();
+    return worker.fetch(
       new Request(`${origin}${path}`, {
         method: method ?? (body ? "POST" : "GET"),
         headers: {
@@ -50,7 +48,7 @@ export async function createClient() {
           Origin: origin,
           Cookie: cookie,
           // A new address each time, so tests do not hit the login rate limit.
-          "CF-Connecting-IP": `10.0.0.${++requests % 250}`,
+          "CF-Connecting-IP": `10.0.${++requests >> 8}.${requests & 255}`,
           ...headers,
         },
         body: body instanceof Uint8Array ? body : body && JSON.stringify(body),
@@ -58,6 +56,7 @@ export async function createClient() {
       env,
       context,
     );
+  };
 
   /** Signs in with Google as this person, answering for Google, and returns the session's cookies. */
   const signInWithGoogle = async (person: { sub: string; name: string; email: string }) => {
