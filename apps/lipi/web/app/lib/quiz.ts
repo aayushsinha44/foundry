@@ -12,6 +12,7 @@ const forms: Record<LessonKind, [ask: Face, answer: Face][]> = {
   numbers: [["sound", "text"], ["text", "roman"], ["meaning", "text"]],
   words: [["photo", "text"], ["sound", "photo"], ["text", "meaning"]],
   sentences: [["sound", "meaning"], ["meaning", "text"]],
+  story: [["sound", "meaning"], ["text", "meaning"]],
   grammar: [["meaning", "text"], ["text", "meaning"]],
 };
 

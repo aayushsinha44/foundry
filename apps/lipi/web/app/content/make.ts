@@ -1,4 +1,4 @@
-import type { Item, Lesson } from "./types";
+import type { Item, Lesson, LessonKind } from "./types";
 
 export const letter = (text: string, id: string, roman: string, meaning: string, more?: Partial<Item>): Item => ({
   id: `letter-${id}`,
@@ -34,4 +34,15 @@ export const numberLesson = (digits: string, id: string, title: string, numbers:
     roman,
     meaning: String(value),
   })),
+});
+
+type Phrase = [id: string, text: string, roman: string, meaning: string];
+
+/** Things to say: sentences, or words with no photo. */
+export const phraseLesson = (kind: LessonKind, id: string, title: string, phrases: Phrase[], notes?: string[]): Lesson => ({
+  id,
+  title,
+  kind,
+  notes,
+  items: phrases.map(([id, text, roman, meaning]) => ({ id: `say-${id}`, text, roman, meaning })),
 });

@@ -49,7 +49,7 @@ export default function Landing() {
         </section>
         <Steps steps={steps} />
         <WordCards language={example} />
-        <StagePath language={example} />
+        <StagePath />
         <LanguageSection />
         <FeatureGrid title="Made to be easy to come back to" features={features} />
         <section className="flex flex-col items-center gap-4 rounded-2xl bg-brand-soft px-6 py-12 text-center">

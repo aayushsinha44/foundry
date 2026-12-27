@@ -25,7 +25,7 @@ async function speakRow(items: Item[], language: string) {
 
 /** The items to say in one go. */
 function rowsOf(lesson: Lesson) {
-  if (lesson.kind !== "letters") return lesson.items.map((item) => [item]);
+  if (lesson.kind !== "letters" || lesson.items[0]!.say) return lesson.items.map((item) => [item]);
   const count = Math.ceil(lesson.items.length / ROW);
   const size = Math.ceil(lesson.items.length / count);
   return Array.from({ length: count }, (_, i) => lesson.items.slice(i * size, (i + 1) * size));
