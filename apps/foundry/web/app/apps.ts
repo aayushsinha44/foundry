@@ -36,9 +36,9 @@ export const apps: App[] = [
     source: `${REPOSITORY}/tree/main/apps/lipi`,
     icon: "/apps/lipi.svg",
     points: [
-      "The same clear path for each: letters, words, sentences and grammar",
+      "The same clear path for each: letters, numbers, words, sentences and grammar",
       "Sounds to hear, photos to see and a short quiz in each lesson",
-      "Kannada today, with more Indian and international languages planned",
+      "Kannada and Odia today, with more Indian and international languages planned",
     ],
   },
 ];

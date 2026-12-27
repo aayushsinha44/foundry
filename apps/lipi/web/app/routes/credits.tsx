@@ -1,6 +1,5 @@
 import { SiteHeader } from "@foundry/ui";
 import { SiteFooter } from "../components/site-footer";
-import { languages, lessonsOf } from "../content";
 import { credits } from "../content/credits";
 import { APP_NAME } from "../lib/app-name";
 
@@ -21,32 +20,23 @@ export default function Credits() {
             made with ElevenLabs.
           </p>
         </div>
-        {languages.map((language) => (
-          <ul key={language.code} className="space-y-3 text-sm">
-            {lessonsOf(language)
-              .flatMap((lesson) => lesson.items)
-              .map((item) => ({ item, credit: credits[language.code]?.[item.id] }))
-              .map(
-                ({ item, credit }) =>
-                  credit && (
-                    <li key={item.id} className="wrap-anywhere">
-                      <span lang={language.code}>{item.text}</span> ({item.meaning}):{" "}
-                      <a href={credit.page} className={linkClass}>
-                        {credit.title}
-                      </a>{" "}
-                      by {credit.author},{" "}
-                      {credit.licenseUrl ? (
-                        <a href={credit.licenseUrl} className={linkClass}>
-                          {credit.license}
-                        </a>
-                      ) : (
-                        credit.license
-                      )}
-                    </li>
-                  ),
+        <ul className="space-y-3 text-sm">
+          {Object.values(credits).map((credit) => (
+            <li key={credit.page} className="wrap-anywhere">
+              <a href={credit.page} className={linkClass}>
+                {credit.title}
+              </a>{" "}
+              by {credit.author},{" "}
+              {credit.licenseUrl ? (
+                <a href={credit.licenseUrl} className={linkClass}>
+                  {credit.license}
+                </a>
+              ) : (
+                credit.license
               )}
-          </ul>
-        ))}
+            </li>
+          ))}
+        </ul>
       </main>
       <SiteFooter />
     </>

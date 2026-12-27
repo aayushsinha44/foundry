@@ -1,12 +1,13 @@
 @import "tailwindcss";
 @import "@foundry/ui/theme.css";
 @import "@fontsource-variable/noto-sans-kannada";
+@import "@fontsource-variable/noto-sans-oriya";
 @source "../../../../packages/ui/src";
 
 /* Lipi's brand colours, in place of the shared ones. Also in root.tsx, the manifest and the icon. */
 @theme static {
   /* A font for each script the app teaches, after the one for Latin letters. */
-  --font-sans: "Inter Variable", "Noto Sans Kannada Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Noto Sans Kannada Variable", "Noto Sans Oriya Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-brand: #2e7d32;
   --color-brand-strong: #1b5e20;

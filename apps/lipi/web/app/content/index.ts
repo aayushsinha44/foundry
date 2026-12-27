@@ -1,8 +1,9 @@
 import { kannada } from "./kn";
+import { odia } from "./or";
 import type { Language, Lesson } from "./types";
 
 /** Every language the app teaches. To add one, write its folder and list it here. */
-export const languages: Language[] = [kannada];
+export const languages: Language[] = [kannada, odia];
 
 export const findLanguage = (code: string) => languages.find((language) => language.code === code);
 

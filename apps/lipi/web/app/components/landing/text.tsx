@@ -14,5 +14,5 @@ export const features = [
     title: "On your phone, and offline",
     text: "Add it to your home screen, and it opens like an app. Lessons you have opened work without a connection.",
   },
-  { icon: <ListChecks />, title: "A clear order", text: "Letters, then words, sentences and grammar. You always know what comes next, and nothing is locked." },
+  { icon: <ListChecks />, title: "A clear order", text: "Letters and numbers, then words, sentences and grammar. You always know what comes next, and nothing is locked." },
 ];

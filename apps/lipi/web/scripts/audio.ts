@@ -11,7 +11,7 @@ import { splitAtPauses } from "./split-at-pauses.ts";
 
 /** Said alone, a letter comes out clipped. Said in a short row, each has its natural length. */
 const ROW = 3;
-const TRIES = 6;
+const TRIES = 15;
 
 const { module } = await runnerImport<typeof import("../app/content/index.ts")>("./app/content/index.ts");
 
@@ -37,7 +37,7 @@ for (const language of module.languages) {
   for (const lesson of module.lessonsOf(language)) {
     for (const row of rowsOf(lesson)) {
       if (row.every((item) => existsSync(fileOf(item)))) continue;
-      const sounds = row.length > 1 ? await speakRow(row, language.code) : [await speak(row[0]!.text, language.code)];
+      const sounds = row.length > 1 ? await speakRow(row, language.code) : [await speak(row[0]!.say ?? row[0]!.text, language.code)];
       await Promise.all(row.map((item, i) => writeFile(fileOf(item), sounds[i]!)));
       console.log(row.map((item) => item.text).join(" "));
     }

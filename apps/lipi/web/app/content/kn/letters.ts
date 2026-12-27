@@ -1,12 +1,5 @@
-import type { Item, Lesson } from "../types";
-
-const letter = (text: string, id: string, roman: string, meaning: string, more?: Partial<Item>): Item => ({
-  id: `letter-${id}`,
-  text,
-  roman,
-  meaning,
-  ...more,
-});
+import { letter } from "../make";
+import type { Lesson } from "../types";
 
 const BREATH = "Letters come in pairs: the second of each pair is the first with a puff of breath.";
 
@@ -124,8 +117,8 @@ export const letters: Lesson[] = [
     kind: "letters",
     notes: ["ಶ and ಷ sound almost the same today, but words are spelled with one or the other."],
     items: [
-      letter("ಶ", "sha", "śa", "like sh in shut"),
-      letter("ಷ", "ssa", "ṣa", "like sh, tongue curled back", { twin: "letter-sha" }),
+      letter("ಶ", "sha", "śa", "like sh in shut", { sound: "sh" }),
+      letter("ಷ", "ssa", "ṣa", "like sh, tongue curled back", { sound: "sh" }),
       letter("ಸ", "sa", "sa", "like s in sun"),
       letter("ಹ", "ha", "ha", "like h in hut"),
       letter("ಳ", "lla", "ḷa", "like l, tongue curled back"),

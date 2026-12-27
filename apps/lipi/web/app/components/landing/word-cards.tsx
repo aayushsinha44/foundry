@@ -21,7 +21,7 @@ export function WordCards({ language }: { language: Language }) {
               onClick={() => play(audioUrl(language, word))}
               className="w-full cursor-pointer space-y-3 rounded-xl border border-line bg-surface p-3 text-left shadow-xs transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
-              <Photo language={language} item={word} />
+              <Photo item={word} />
               <span className="block">
                 <span lang={language.code} className="block text-xl font-medium">
                   {word.text}

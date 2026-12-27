@@ -14,6 +14,7 @@ type Props = {
 
 const textSize: Record<Lesson["kind"], string> = {
   letters: "text-8xl leading-normal",
+  numbers: "text-8xl leading-normal",
   words: "text-4xl leading-normal",
   sentences: "text-3xl leading-normal",
   grammar: "text-3xl leading-normal",
@@ -27,12 +28,17 @@ export function Learn({ language, lesson, item, onBack, onNext, onQuiz }: Props)
         <div className="flex flex-col items-center gap-4 text-center">
           {lesson.kind === "words" && (
             <div className="w-full max-w-64">
-              <Photo key={item.id} language={language} item={item} alt={item.meaning} />
+              <Photo key={item.id} item={item} alt={item.meaning} />
             </div>
           )}
           <p lang={language.code} className={`font-medium ${textSize[lesson.kind]}`}>
             {item.text}
           </p>
+          {item.say && (
+            <p lang={language.code} className="text-2xl">
+              {item.say}
+            </p>
+          )}
           <div className="space-y-1">
             <p className="text-lg font-medium text-brand-ink">{item.roman}</p>
             <p className="text-muted">{item.meaning}</p>

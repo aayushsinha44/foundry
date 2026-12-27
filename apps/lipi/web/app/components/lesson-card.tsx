@@ -4,7 +4,7 @@ import { lessonPath } from "../content";
 import type { Language, Lesson } from "../content/types";
 import { progressKey, useProgress } from "../lib/progress";
 
-const PREVIEW: Record<Lesson["kind"], number> = { letters: 8, words: 3, sentences: 1, grammar: 1 };
+const PREVIEW: Record<Lesson["kind"], number> = { letters: 8, numbers: 8, words: 3, sentences: 1, grammar: 1 };
 
 export function LessonCard({ language, lesson, isNext }: { language: Language; lesson: Lesson; isNext: boolean }) {
   const result = useProgress()[progressKey(language, lesson)];

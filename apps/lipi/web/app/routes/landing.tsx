@@ -18,7 +18,7 @@ export const meta: Route.MetaFunction = () => [
   { title: `${APP_NAME}: learn a language step by step` },
   {
     name: "description",
-    content: "A structured way to learn a language: its letters and sounds, words with photos, sentences and grammar. Kannada is ready, and more Indian and international languages are planned. Free, with no account.",
+    content: "A structured way to learn a language: its letters and numbers, words with photos, sentences and grammar. Kannada and Odia are ready, and more Indian and international languages are planned. Free, with no account.",
   },
 ];
 
@@ -37,7 +37,7 @@ export default function Landing() {
               Learn a new language, one step at a time
             </h1>
             <p className="max-w-lg text-lg text-pretty text-muted">
-              {APP_NAME} gives every language the same clear path: its letters and sounds, then your first words, sentences and
+              {APP_NAME} gives every language the same clear path: its letters and numbers, then your first words, sentences and
               grammar, in short lessons you can hear.
             </p>
             <Link to={START} className={buttonClass()}>
