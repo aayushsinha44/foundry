@@ -13,24 +13,24 @@
   "peerDependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^8.5.4"
+    "react-router": "^8.5.5"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "react": "^19.3.1",
-    "react-router": "^8.5.4",
-    "typescript": "^7.0.2"
+    "react-router": "^8.5.5",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@headlessui/react": "^2.2.10",
-    "@tiptap/core": "^3.35.2",
-    "@tiptap/extension-list": "^3.35.2",
-    "@tiptap/extensions": "^3.35.2",
-    "@tiptap/markdown": "^3.35.2",
-    "@tiptap/pm": "^3.35.2",
-    "@tiptap/react": "^3.35.2",
-    "@tiptap/starter-kit": "^3.35.2",
-    "lucide-react": "^1.91.0"
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/markdown": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "lucide-react": "^1.94.0"
   }
 }
