@@ -1,0 +1,9 @@
+{
+  "extends": "../../../tsconfig.react.json",
+  "include": ["app", "scripts", "*.config.ts", ".react-router/types/**/*", "worker-configuration.d.ts"],
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "allowImportingTsExtensions": true,
+    "rootDirs": [".", "./.react-router/types"]
+  }
+}

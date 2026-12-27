@@ -1,11 +1,11 @@
-import { buttonClass, Example, GoogleButton, SiteHeader } from "@foundry/ui";
+import { buttonClass, Example, GoogleButton, SiteHeader, Steps } from "@foundry/ui";
 import { Link, redirect } from "react-router";
 import { Features } from "../components/landing/features";
 import { LegalLinks } from "../components/legal-links";
 import { pictureUrl, samplePosts } from "../components/landing/sample";
 import { SampleQueue } from "../components/landing/sample-queue";
 import { Showcase } from "../components/landing/showcase";
-import { Steps } from "../components/landing/steps";
+import { steps } from "../components/landing/steps";
 import { FileUrl } from "../lib/space";
 import { SiteFooter } from "../components/site-footer";
 import { APP_NAME } from "../lib/app-name";
@@ -61,7 +61,7 @@ export default function Landing() {
             <SampleQueue posts={posts} />
           </Example>
         </section>
-        <Steps />
+        <Steps steps={steps} />
         <Showcase posts={posts} />
         <Features />
         <section className="flex flex-col items-center gap-4 rounded-2xl bg-brand-soft px-6 py-12 text-center">

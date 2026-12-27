@@ -1,0 +1,13 @@
+import { kannada } from "./kn";
+import type { Language, Lesson } from "./types";
+
+/** Every language the app teaches. To add one, write its folder and list it here. */
+export const languages: Language[] = [kannada];
+
+export const findLanguage = (code: string) => languages.find((language) => language.code === code);
+
+/** Every lesson of a language, in the order to take them. */
+export const lessonsOf = (language: Language): Lesson[] =>
+  Object.values(language.units).flatMap((units) => units.flatMap((unit) => unit.lessons));
+
+export const lessonPath = (language: Language, lesson: Lesson) => `/learn/${language.code}/${lesson.id}`;

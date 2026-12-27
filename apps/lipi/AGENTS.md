@@ -1,0 +1,13 @@
+# Lipi
+
+A web app at https://lipi.aayushsinha.me that teaches languages, Kannada first. See [README.md](README.md) for what it does and its commands, and the [root guide](../../AGENTS.md) for the rules every app follows.
+
+- **Only files.** Every page is prerendered (`react-router.config.ts`), and its Worker serves `build/client` with no code, database or secrets.
+- **No sign-in for now, but keep room for it.** Progress is read and saved only through `web/app/lib/progress.ts`, so accounts would change that file and no screen. Its keys are language and lesson ids (`kn/vowels-1`): never rename a lesson id, or people lose their progress.
+- **Content is data.** A language is a folder in `web/app/content/` with the shape in `types.ts`, listed in `content/index.ts`. Screens know nothing about any one language. A new script needs its font in `app.css`.
+- **Stages** are Seedling, Sapling and Banyan, the same for every language, in `content/stages.ts`.
+- **Sounds** come from ElevenLabs, made once by `web/scripts/audio.ts` and committed. The key is only for that script: never in the app, CI or this repository.
+- **Photos** are from Wikimedia Commons with a CC, public domain or similar free licence, never NC or ND. Each needs its credit in `credits.json`, shown at `/credits`. The digits are our own.
+- **Offline:** `web/app/service-worker.js` saves the app at install and a lesson's media when it is opened. A sound or photo is kept under its name for good, so when replacing one, rename `MEDIA_CACHE` there and in `lib/media.ts`.
+- A Kannada speaker should check new words, sentences and sounds.
+- Its brand colour is green, in `web/app/app.css`, `root.tsx`, the manifest and `web/public/icons/`.

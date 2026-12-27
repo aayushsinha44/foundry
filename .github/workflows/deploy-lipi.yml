@@ -1,0 +1,44 @@
+# Deploys Lipi when something it is built from changes on main. Each app has a workflow like this.
+name: Deploy Lipi
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/lipi/**"
+      - "!apps/lipi/**/*.md"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig*.json"
+      - ".nvmrc"
+      - ".moon/**"
+      - ".github/actions/**"
+      - ".github/workflows/deploy-lipi.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    # Holds the secrets, and gives them only to main.
+    environment: production
+    concurrency: deploy-lipi
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # moon skips this in CI, and --ignore-ci-checks opts in. Only files: no database or API.
+      - name: Deploy the app
+        run: pnpm moon exec lipi-web:deploy --ignore-ci-checks
+        # Set on the step that needs it, so that installing packages never sees the token.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

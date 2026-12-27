@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lipi-web",
+  "compatibility_date": "2026-12-01",
+  // Only files, with no code: every page is built to HTML. Terraform creates the Worker, see infra/lipi.tf.
+  // The service worker saves pages by address, so an address must answer without a redirect: /learn/kn, not /learn/kn/.
+  "assets": { "directory": "./build/client", "html_handling": "drop-trailing-slash", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "lipi.aayushsinha.me", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}
