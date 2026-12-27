@@ -3,6 +3,8 @@ import { getPlatformProxy } from "wrangler";
 import worker from "../src";
 
 const origin = "http://localhost";
+/** Counted for all files together, as they share the login rate limit. */
+let requests = 0;
 const secret = (value: string) => ({ get: async () => value });
 
 /** Calls the API against an empty, migrated database. Nothing is saved to disk. */
@@ -20,7 +22,6 @@ export async function createClient() {
     EMAIL_LIMIT: { limit: async () => ({ success: true }) },
   } as unknown as Env;
 
-  let requests = 0;
   type Options = { method?: string; body?: object | Uint8Array; cookie?: string; headers?: Record<string, string> };
 
   // As Cloudflare would call the Worker, through the MCP sign-in in front of the API.
@@ -35,7 +36,7 @@ export async function createClient() {
           Origin: origin,
           Cookie: cookie,
           // A new address each time, so tests do not hit the login rate limit.
-          "CF-Connecting-IP": `10.0.0.${++requests % 250}`,
+          "CF-Connecting-IP": `10.0.${++requests >> 8}.${requests & 255}`,
           ...headers,
         },
         body: body instanceof Uint8Array ? body : body && JSON.stringify(body),
