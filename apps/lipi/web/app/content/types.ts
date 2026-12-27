@@ -14,7 +14,7 @@ export type Item = {
   sound?: string;
 };
 
-export type LessonKind = "letters" | "numbers" | "words" | "sentences" | "grammar";
+export type LessonKind = "letters" | "numbers" | "words" | "sentences" | "grammar" | "story";
 
 export type Lesson = {
   /** Unique in its language. In the address and in saved progress, so it never changes. */

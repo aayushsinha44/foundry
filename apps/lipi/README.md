@@ -11,16 +11,17 @@ Every language follows the same steps. Kannada and Odia are here, with more Indi
 - **Numbers:** 0 to 20, and by tens to 100, in the language's own digits.
 - **First words:** five words for each vowel, with a photo and how it is said.
 - **Sentences and grammar:** ten things to say when meeting someone, and how a sentence is put together.
+- **Further on, in Odia:** joined letters, tenses, conversations, stories, idioms, and formal and spoken words.
 - **Quizzes:** each lesson ends with one. 70% passes it. Nothing is locked.
 - **Offline:** add it to your home screen, and lessons you have opened work without a connection.
 - **Start over:** reset one lesson, or everything.
 - **No account:** progress is kept on the device, and is lost if the browser's data is cleared.
 
-| Stage | What it teaches | |
+| Stage | What it teaches | Ready in |
 |---|---|---|
-| **Seedling** | Letters, numbers, first words, short sentences, basic grammar | Here, with words for the vowels only |
-| **Sapling** | Harder spellings and sounds, tenses, conversations | Later |
-| **Banyan** | Stories, idioms, formal and spoken language | Later |
+| **Seedling** | Letters, numbers, first words, short sentences, basic grammar | Kannada and Odia |
+| **Sapling** | Harder spellings and sounds, tenses, conversations | Odia |
+| **Banyan** | Stories, idioms, formal and spoken language | Odia |
 
 ## Run locally
 

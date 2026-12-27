@@ -18,12 +18,20 @@ const textSize: Record<Lesson["kind"], string> = {
   words: "text-4xl leading-normal",
   sentences: "text-3xl leading-normal",
   grammar: "text-3xl leading-normal",
+  story: "text-2xl leading-relaxed",
 };
 
-/** One item to learn: how it looks, sounds and what it means. */
+/** One item to learn: how it looks, sounds and what it means. A story also shows what was told before it. */
 export function Learn({ language, lesson, item, onBack, onNext, onQuiz }: Props) {
+  const told = lesson.kind === "story" ? lesson.items.slice(0, lesson.items.indexOf(item)) : [];
+
   return (
     <>
+      {told.length > 0 && (
+        <p lang={language.code} className="px-1 leading-relaxed text-muted">
+          {told.map(({ text }) => text).join(" ")}
+        </p>
+      )}
       <Card>
         <div className="flex flex-col items-center gap-4 text-center">
           {lesson.kind === "words" && (
