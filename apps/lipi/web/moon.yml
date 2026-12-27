@@ -1,0 +1,25 @@
+id: "lipi-web"
+language: "typescript"
+layer: "application"
+
+tasks:
+  dev:
+    command: "react-router dev --port 5177"
+    preset: "server"
+  typegen:
+    script: "wrangler types && react-router typegen"
+    inputs: ["*.config.ts", "app/routes.ts", "app/routes/**/*"]
+    outputs: [".react-router"]
+  build:
+    script: "react-router build && node scripts/finish-build.ts"
+    outputs: ["build"]
+  # The built app with its service worker, as it is served live.
+  preview:
+    command: "wrangler dev --port 5177"
+    deps: ["build"]
+    preset: "server"
+  audio:
+    command: "node scripts/audio.ts"
+    preset: "utility"
+  deploy:
+    deps: ["build"]
