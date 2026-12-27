@@ -39,17 +39,27 @@ export const progressKey = (language: { code: string }, lesson: { id: string }) 
 
 export const isPass = ({ correct, total }: Result) => correct / total >= PASS;
 
-export function saveResult(key: string, result: Result) {
-  const before = read()[key];
-  const best = before && before.correct / before.total > result.correct / result.total ? before : result;
-  const passedAt = before?.passedAt ?? (isPass(result) ? new Date().toISOString() : undefined);
-  current = { ...read(), [key]: { ...best, passedAt } };
+function write(progress: Progress) {
+  current = progress;
   try {
-    localStorage.setItem(KEY, JSON.stringify(current));
+    localStorage.setItem(KEY, JSON.stringify(progress));
   } catch {
     // Storage is full or off: progress lasts until the page closes.
   }
   for (const listener of listeners) listener();
+}
+
+export function saveResult(key: string, result: Result) {
+  const before = read()[key];
+  const best = before && before.correct / before.total > result.correct / result.total ? before : result;
+  const passedAt = before?.passedAt ?? (isPass(result) ? new Date().toISOString() : undefined);
+  write({ ...read(), [key]: { ...best, passedAt } });
+}
+
+/** Forgets one lesson, or everything. */
+export function resetProgress(key?: string) {
+  const { [key ?? ""]: _, ...others } = read();
+  write(key ? others : NONE);
 }
 
 /** Empty in the HTML built ahead of time, then what this device has. */
