@@ -327,6 +327,9 @@ importers:
       '@fontsource-variable/noto-sans-kannada':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource-variable/noto-sans-oriya':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@foundry/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
@@ -1258,6 +1261,9 @@ packages:
 
   '@fontsource-variable/noto-sans-kannada@5.3.1':
     resolution: {integrity: sha512-IcFacNOr2pTRWCfwO8Do6WVnPyHVLRvox3CMKcuQdmEGWKQfQtgyev5KxY59OKW65X6zz+59uHDwMRW00mzpLg==}
+
+  '@fontsource-variable/noto-sans-oriya@5.3.1':
+    resolution: {integrity: sha512-/Z9W6fDl5iqSvmxl4BbwPMGvOuxgnqWMw92RQnZH4dicCkuf5mIeu/kOTN+qUH/bd6XsGBR0i3XlaBcU2lLynA==}
 
   '@headlessui/react@2.2.10':
     resolution: {integrity: sha512-5pVLNK9wlpxTUTy9GpgbX/SdcRh+HBnPktjM2wbiLTH4p+2EPHBO1aoSryUCuKUIItdDWO9ITlhUL8UnUN/oIA==}
@@ -4241,6 +4247,8 @@ snapshots:
   '@fontsource-variable/inter@5.3.2': {}
 
   '@fontsource-variable/noto-sans-kannada@5.3.1': {}
+
+  '@fontsource-variable/noto-sans-oriya@5.3.1': {}
 
   '@headlessui/react@2.2.10(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

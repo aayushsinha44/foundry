@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@fontsource-variable/noto-sans-kannada": "^5.3.1",
+    "@fontsource-variable/noto-sans-oriya": "^5.3.1",
     "@foundry/ui": "workspace:*",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",

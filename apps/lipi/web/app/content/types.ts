@@ -1,4 +1,4 @@
-/** One thing to learn: a letter, a word or a sentence. Its sound and photo are files named after `id`, see media.ts. */
+/** One thing to learn: a letter, a word or a sentence. Its sound is a file named after `id`, and a word's photo one named after `meaning`, see media.ts. */
 export type Item = {
   /** Unique in its language, as it names the files. */
   id: string;
@@ -8,11 +8,13 @@ export type Item = {
   roman: string;
   /** In English. A letter has a hint for its sound instead. */
   meaning: string;
-  /** The id of a letter that sounds the same, so that a quiz never asks to tell them apart. */
-  twin?: string;
+  /** What is said, when `text` does not spell it out, such as for a digit. */
+  say?: string;
+  /** Shared by letters that sound the same, so that a quiz never asks to tell them apart. */
+  sound?: string;
 };
 
-export type LessonKind = "letters" | "words" | "sentences" | "grammar";
+export type LessonKind = "letters" | "numbers" | "words" | "sentences" | "grammar";
 
 export type Lesson = {
   /** Unique in its language. In the address and in saved progress, so it never changes. */

@@ -9,6 +9,7 @@ const OPTIONS = 4;
 /** What each kind of lesson asks, in turns: the face shown, and the face to pick. */
 const forms: Record<LessonKind, [ask: Face, answer: Face][]> = {
   letters: [["sound", "text"], ["text", "roman"]],
+  numbers: [["sound", "text"], ["text", "roman"], ["meaning", "text"]],
   words: [["photo", "text"], ["sound", "photo"], ["text", "meaning"]],
   sentences: [["sound", "meaning"], ["meaning", "text"]],
   grammar: [["meaning", "text"], ["text", "meaning"]],
@@ -27,7 +28,7 @@ function shuffle<T>(list: T[]): T[] {
 export function makeQuiz({ items, kind }: Lesson): Question[] {
   return shuffle(items).map((item, i) => {
     const [ask, answer] = forms[kind][i % forms[kind].length]!;
-    const others = items.filter((other) => other !== item && other.twin !== item.id && item.twin !== other.id);
+    const others = items.filter((other) => other !== item && !(item.sound && other.sound === item.sound));
     return { item, ask, answer, options: shuffle([item, ...shuffle(others).slice(0, OPTIONS - 1)]) };
   });
 }

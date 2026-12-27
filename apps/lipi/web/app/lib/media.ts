@@ -1,7 +1,9 @@
 import type { Item, Language, Lesson } from "../content/types";
 
 export const audioUrl = (language: Language, item: Item) => `/media/${language.code}/audio/${item.id}.mp3`;
-export const photoUrl = (language: Language, item: Item) => `/media/${language.code}/photos/${item.id}.webp`;
+/** The same for every language, as a photo shows what a word means. */
+export const photoName = ({ meaning }: Item) => meaning.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const photoUrl = (item: Item) => `/media/photos/${photoName(item)}.webp`;
 
 /** The service worker answers from this cache, see app/service-worker.js. */
 const MEDIA_CACHE = "lipi-media";
@@ -12,7 +14,7 @@ export async function saveLesson(language: Language, lesson: Lesson) {
   const cache = await caches.open(MEDIA_CACHE);
   const urls = lesson.items.flatMap((item) => [
     audioUrl(language, item),
-    ...(lesson.kind === "words" ? [photoUrl(language, item)] : []),
+    ...(lesson.kind === "words" ? [photoUrl(item)] : []),
   ]);
   const saved = await Promise.all(urls.map((url) => cache.match(url)));
   await cache.addAll(urls.filter((_, i) => !saved[i]));

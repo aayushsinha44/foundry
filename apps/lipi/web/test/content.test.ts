@@ -1,11 +1,11 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { expect, test } from "vitest";
-import { languages, lessonsOf } from "../app/content";
+import { findLanguage, languages, lessonsOf } from "../app/content";
 import { credits } from "../app/content/credits";
-import { audioUrl, photoUrl } from "../app/lib/media";
+import { audioUrl, photoName, photoUrl } from "../app/lib/media";
 
 /** Drawn for the app, so nobody to credit. */
-const OWN_PHOTOS = ["ondu", "aidu", "eelu"];
+const OWN_PHOTOS = ["one", "five", "seven"];
 
 for (const language of languages) {
   const lessons = lessonsOf(language);
@@ -19,8 +19,8 @@ for (const language of languages) {
   test(`${language.name}: every item can be heard, and every word seen, with its photo credited`, () => {
     const words = lessons.filter(({ kind }) => kind === "words").flatMap((lesson) => lesson.items);
     expect(missing(items.map((item) => audioUrl(language, item)))).toEqual([]);
-    expect(missing(words.map((item) => photoUrl(language, item)))).toEqual([]);
-    expect(words.filter(({ id }) => !credits[language.code]?.[id]).map(({ id }) => id).sort()).toEqual([...OWN_PHOTOS].sort());
+    expect(missing(words.map(photoUrl))).toEqual([]);
+    expect(words.map(photoName).filter((name) => !credits[name] && !OWN_PHOTOS.includes(name))).toEqual([]);
   });
 
   test(`${language.name}: every lesson has enough to choose from, and no two answers read the same`, () => {
@@ -30,6 +30,18 @@ for (const language of languages) {
     }
   });
 }
+
+test("no photo or credit is left over", () => {
+  const used = new Set(languages.flatMap(lessonsOf).filter(({ kind }) => kind === "words").flatMap(({ items }) => items.map(photoName)));
+  expect(readdirSync("public/media/photos").map((file) => file.replace(".webp", "")).filter((name) => !used.has(name))).toEqual([]);
+  expect(Object.keys(credits).filter((name) => !used.has(name))).toEqual([]);
+});
+
+test("numbers are written in the language's own digits", () => {
+  const texts = (code: string) => lessonsOf(findLanguage(code)!).filter(({ kind }) => kind === "numbers").flatMap(({ items }) => items.map(({ text }) => text));
+  expect(texts("kn").slice(9, 12)).toEqual(["೯", "೧೦", "೧೧"]);
+  expect(texts("or").slice(9, 12)).toEqual(["୯", "୧୦", "୧୧"]);
+});
 
 test("Kannada has its 49 letters, and five words for each of the 13 vowels", () => {
   const count = (kind: string) => lessonsOf(languages[0]!).filter((lesson) => lesson.kind === kind).map(({ items }) => items.length);

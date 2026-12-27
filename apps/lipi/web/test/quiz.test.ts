@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { languages, lessonsOf } from "../app/content";
 import { makeQuiz } from "../app/lib/quiz";
 
-const lessons = lessonsOf(languages[0]!);
+const lessons = languages.flatMap(lessonsOf);
 
 test("a quiz asks about each item once, with the right answer among different options", () => {
   for (const lesson of lessons) {
@@ -17,11 +17,12 @@ test("a quiz asks about each item once, with the right answer among different op
 });
 
 test("letters that sound the same are never offered together", () => {
-  const lesson = lessons.find(({ id }) => id === "consonants-sha")!;
-  for (let i = 0; i < 50; i++) {
+  const alike = lessons.filter(({ items }) => items.some(({ sound }) => sound));
+  expect(alike.length).toBeGreaterThan(1);
+  for (const lesson of alike.flatMap((lesson) => Array(20).fill(lesson) as typeof alike)) {
     for (const { item, options } of makeQuiz(lesson)) {
-      if (item.twin) expect(options.map(({ id }) => id)).not.toContain(item.twin);
-      expect(options.filter(({ twin }) => twin === item.id)).toEqual([]);
+      expect(options.filter(({ sound }) => sound && sound === item.sound).length).toBeLessThanOrEqual(1);
+      expect(options.length).toBeGreaterThanOrEqual(3);
     }
   }
 });
