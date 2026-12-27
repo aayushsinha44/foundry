@@ -1,13 +1,14 @@
 # Lipi
 
-**Learn a language from its first letter: how it looks, how it sounds and what it means.**
+**A structured way to learn a language: its letters and sounds, then words, sentences and grammar.**
 
-Lipi means script. It starts with Kannada, and is made for more languages. It will run at lipi.aayushsinha.me.
+Every language follows the same steps. Kannada is the first, with more Indian languages (such as Odia, Tamil and Bengali) and international ones (such as French and German) planned. Lipi means script. It runs at [lipi.aayushsinha.me](https://lipi.aayushsinha.me).
 
 ## What you can do
 
-- **Letters:** all 49 Kannada letters, each with its sound.
-- **First words:** five words for each of the 13 vowels, with a photo and how it is said.
+- **Languages:** a tile for each, with how far along you are.
+- **Letters:** all 49 of Kannada's, each with its sound.
+- **First words:** five words for each of Kannada's 13 vowels, with a photo and how it is said.
 - **Sentences and grammar:** ten things to say when meeting someone, and how a sentence is put together.
 - **Quizzes:** each lesson ends with one. 70% passes it. Nothing is locked.
 - **Offline:** add it to your home screen, and lessons you have opened work without a connection.
@@ -17,7 +18,7 @@ Lipi means script. It starts with Kannada, and is made for more languages. It wi
 | Stage | What it teaches | |
 |---|---|---|
 | **Seedling** | Letters, first words, short sentences, basic grammar | Here, with words for the vowels only |
-| **Sapling** | Vowel signs, joined letters, tenses, conversations | Later |
+| **Sapling** | Harder spellings and sounds, tenses, conversations | Later |
 | **Banyan** | Stories, idioms, formal and spoken language | Later |
 
 ## Run locally
@@ -31,7 +32,9 @@ pnpm moon run lipi-web:preview  # the built app, with offline use
 
 Open http://localhost:5177.
 
-## Add to a language
+## Add a language, or to one
+
+A new language is a folder in `web/app/content/`, listed in `content/index.ts`. Its tile, pages and addresses follow from that.
 
 1. Add the items to its folder in `web/app/content/`.
 2. Make their sounds with `ELEVENLABS_API_KEY=... pnpm moon run lipi-web:audio`. It needs `ffmpeg`, and makes only what is missing.

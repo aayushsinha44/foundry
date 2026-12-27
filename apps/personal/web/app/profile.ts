@@ -19,4 +19,9 @@ export const foundryApps: Project[] = [
     about: "Upload a Short or Reel once, and have it posted to YouTube and Instagram on time.",
     url: "https://cadence.aayushsinha.me",
   },
+  {
+    name: "Lipi",
+    about: "A structured way to learn languages, Indian and international, from the first letter to full sentences.",
+    url: "https://lipi.aayushsinha.me",
+  },
 ];

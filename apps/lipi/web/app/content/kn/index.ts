@@ -8,6 +8,7 @@ export const kannada: Language = {
   code: "kn",
   name: "Kannada",
   nativeName: "ಕನ್ನಡ",
+  letter: "ಕ",
   units: {
     seedling: [
       { title: "Letters", text: "The 49 letters of the varnamale, and how each one sounds.", lessons: letters },

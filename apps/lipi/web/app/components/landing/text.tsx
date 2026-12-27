@@ -1,4 +1,4 @@
-import { Languages, Smartphone, UserRoundX } from "lucide-react";
+import { ListChecks, Smartphone, UserRoundX } from "lucide-react";
 
 /** How it works, in three steps. */
 export const steps = [
@@ -14,5 +14,5 @@ export const features = [
     title: "On your phone, and offline",
     text: "Add it to your home screen, and it opens like an app. Lessons you have opened work without a connection.",
   },
-  { icon: <Languages />, title: "More languages to come", text: "Kannada is the first. Other Indian and international languages will follow." },
+  { icon: <ListChecks />, title: "A clear order", text: "Letters, then words, sentences and grammar. You always know what comes next, and nothing is locked." },
 ];

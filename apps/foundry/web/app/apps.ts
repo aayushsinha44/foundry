@@ -29,6 +29,18 @@ export const apps: App[] = [
       "Each channel's status and live link, with Try again",
     ],
   },
+  {
+    name: "Lipi",
+    tagline: "Learn a new language, one step at a time.",
+    url: "https://lipi.aayushsinha.me",
+    source: `${REPOSITORY}/tree/main/apps/lipi`,
+    icon: "/apps/lipi.svg",
+    points: [
+      "The same clear path for each: letters, words, sentences and grammar",
+      "Sounds to hear, photos to see and a short quiz in each lesson",
+      "Kannada today, with more Indian and international languages planned",
+    ],
+  },
 ];
 
 /** What the apps are built with. */

@@ -10,4 +10,5 @@ export const findLanguage = (code: string) => languages.find((language) => langu
 export const lessonsOf = (language: Language): Lesson[] =>
   Object.values(language.units).flatMap((units) => units.flatMap((unit) => unit.lessons));
 
-export const lessonPath = (language: Language, lesson: Lesson) => `/learn/${language.code}/${lesson.id}`;
+export const languagePath = (language: Language) => `/learn/${language.code}`;
+export const lessonPath = (language: Language, lesson: Lesson) => `${languagePath(language)}/${lesson.id}`;

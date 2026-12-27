@@ -1,15 +1,13 @@
 import { buttonClass, Card } from "@foundry/ui";
 import { Link } from "react-router";
-import { lessonPath, lessonsOf } from "../content";
+import { lessonPath } from "../content";
 import type { Language, Lesson } from "../content/types";
-import { progressKey, useProgress } from "../lib/progress";
+import { useLanguageProgress } from "../lib/language-progress";
 import { ProgressLine } from "./progress-line";
 
 /** How far along a language is, and the way to its next lesson. */
 export function ProgressSummary({ language, next }: { language: Language; next?: Lesson }) {
-  const progress = useProgress();
-  const lessons = lessonsOf(language);
-  const done = lessons.filter((lesson) => progress[progressKey(language, lesson)]?.passedAt).length;
+  const { done, total } = useLanguageProgress(language);
 
   return (
     <Card>
@@ -18,9 +16,9 @@ export function ProgressSummary({ language, next }: { language: Language; next?:
           <h1 className="text-2xl font-semibold tracking-tight">
             {language.name} <span lang={language.code} className="font-normal text-muted">{language.nativeName}</span>
           </h1>
-          <ProgressLine label="Lessons done" ratio={done / lessons.length} />
+          <ProgressLine label="Lessons done" ratio={done / total} />
           <p className="text-sm text-muted">
-            {done} of {lessons.length} lessons done. Kept on this device.
+            {done} of {total} lessons done. Kept on this device.
           </p>
         </div>
         {next ? (

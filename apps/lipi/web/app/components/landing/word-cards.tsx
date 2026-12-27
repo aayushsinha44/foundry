@@ -11,7 +11,7 @@ export function WordCards({ language }: { language: Language }) {
     <section className="space-y-6">
       <div className="mx-auto max-w-2xl space-y-3 text-center">
         <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Words you can see and hear</h2>
-        <p className="text-pretty text-muted">Each vowel comes with five words, a photo of each and how it is said. Tap one.</p>
+        <p className="text-pretty text-muted">First words come with a photo and how they are said. These are in {language.name}. Tap one.</p>
       </div>
       <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {words.map((word) => (

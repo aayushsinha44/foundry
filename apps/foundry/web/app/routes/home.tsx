@@ -5,7 +5,7 @@ import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Foundry: apps on Cloudflare, from one repository" },
-  { name: "description", content: "Folio and Cadence, built and run on Cloudflare from one open repository." },
+  { name: "description", content: "Folio, Cadence and Lipi, built and run on Cloudflare from one open repository." },
 ];
 
 /** The repository's front page: what it is, its apps, and where the code is. */
@@ -22,8 +22,8 @@ export default function Home() {
         <section className="max-w-2xl space-y-5">
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Apps on Cloudflare, from one repository</h1>
           <p className="text-lg text-pretty text-muted">
-            Foundry is where I build and run my apps. Each has its own Workers, database and pages, and they share the
-            building blocks: sign-in, emails, the interface and the infrastructure. All of it is open.
+            Foundry is where I build and run my apps. Each has its own Workers and pages, and they share the
+            building blocks, such as sign-in, emails, the interface and the infrastructure. All of it is open.
           </p>
           <a href={REPOSITORY} className={buttonClass()}>
             <GithubMark />

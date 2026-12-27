@@ -1,5 +1,5 @@
 import type { Config } from "@react-router/dev/config";
-import { languages, lessonPath, lessonsOf } from "./app/content";
+import { languagePath, languages, lessonPath, lessonsOf } from "./app/content";
 
 export default {
   // No server: every page is built to plain HTML, so it shows before any script runs.
@@ -8,8 +8,9 @@ export default {
     "/",
     "/404",
     "/credits",
+    "/learn",
     ...languages.flatMap((language) => [
-      `/learn/${language.code}`,
+      languagePath(language),
       ...lessonsOf(language).map((lesson) => lessonPath(language, lesson)),
     ]),
   ],
