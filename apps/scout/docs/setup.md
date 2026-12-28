@@ -32,9 +32,8 @@ The Google screen will say **Folio**, as the name comes from Folio's project.
 
 If Admin is not there, look for an account with your address that has a password: `SELECT provider_id FROM accounts JOIN users ON users.id = user_id WHERE email = 'you@example.com'`. One with `credential` is never an admin's, as anyone could have made it. Delete that user and its rows in `accounts` and `sessions`, then sign in with Google again.
 
-## 4. Add the job boards
+## New companies
 
-1. On your computer, run `pnpm moon run scout-collector:companies`, then `pnpm moon run scout-collector:boards`.
-2. In Admin, open **Boards → Add boards** and pick `apps/scout/collector/data/boards.json`.
+The deploy has added the job boards in [api/boards.sql](../api/boards.sql), and the cron starts within 5 minutes. Its first pass over every board takes about nine hours.
 
-The cron starts within 5 minutes. Its first pass over every board takes about nine hours. Do this again every month or so, for new companies: those already there are left as they are.
+Every month or so, look for new companies: add newer crawls to `collector/src/collect-boards.ts`, run `pnpm moon run scout-collector:companies` and `pnpm moon run scout-collector:boards`, and merge the change to `boards.sql`. Its deploy adds the new boards, and leaves the others as they are. Single ones can be added in Admin, under Boards.

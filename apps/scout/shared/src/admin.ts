@@ -38,10 +38,9 @@ export const boardQuerySchema = z.object({
 export type BoardQuery = z.infer<typeof boardQuerySchema>;
 export type BoardPage = { boards: BoardDetails[]; next: number | null };
 
-/** Boards to add, at most this many in one request. */
-export const IMPORT_SIZE = 5000;
+/** Boards to add by hand. Most come from the collector instead. */
 export const importSchema = z.object({
-  boards: z.array(z.object({ site: z.enum(sites), slug: z.string().min(1).max(200) })).min(1).max(IMPORT_SIZE),
+  boards: z.array(z.object({ site: z.enum(sites), slug: z.string().min(1).max(200) })).min(1).max(1000),
 });
 
 /** One go at the boards of one site that are due. */

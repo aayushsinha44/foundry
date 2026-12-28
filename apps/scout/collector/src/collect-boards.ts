@@ -1,8 +1,10 @@
-/** Collects the job boards of every company, into data/boards.json. Fixed crawls give the same boards each time. */
+/** Collects the job boards of every company, into the API's boards.sql, which each deploy adds to the database. Fixed crawls give the same boards each time. */
+import { writeFile } from "node:fs/promises";
 import { boardOf, type Site, uniqueBoards } from "@scout/shared/board";
 import { pagesUnder } from "./common-crawl.ts";
 import type { Company } from "./company.ts";
-import { read, write } from "./data.ts";
+import { boardsSql } from "./boards-sql.ts";
+import { read } from "./data.ts";
 import { pool } from "@scout/shared/pool";
 
 const RECENT = ["CC-MAIN-2026-51", "CC-MAIN-2026-47", "CC-MAIN-2026-43"];
@@ -21,6 +23,6 @@ const pages = await pool(lookups, 4, ({ crawl, prefix }) => pagesUnder(crawl, pr
 const known = (await read<Company[]>("companies")).flatMap(({ board }) => board ?? []);
 const boards = uniqueBoards([...known, ...pages.flat().flatMap((url) => boardOf(url) ?? [])]);
 
-await write("boards", boards);
+await writeFile("../api/boards.sql", boardsSql(boards));
 const count = (site: Site) => boards.filter((board) => board.site === site).length;
 console.log(`${boards.length} boards: greenhouse ${count("greenhouse")}, ashby ${count("ashby")}, lever ${count("lever")}`);

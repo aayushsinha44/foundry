@@ -73,7 +73,8 @@ pnpm wrangler d1 execute DB --local --command "UPDATE users SET email_verified =
 | `pnpm moon run scout-api:test` | Runs the API tests, on a temporary database |
 | `pnpm moon run scout-api:db-generate` | Creates a migration after a change to the database schema |
 | `pnpm moon run scout-collector:companies` | Collects companies' names, from the sources below |
-| `pnpm moon run scout-collector:boards` | Collects their job boards into `collector/data/boards.json`, in under a minute |
+| `pnpm moon run scout-collector:boards` | Collects their job boards into `api/boards.sql`, in under a minute. Each deploy adds the new ones |
+| `pnpm moon run scout-api:db-boards` | Adds them to the local database |
 
 | Source | What it gives |
 |---|---|
