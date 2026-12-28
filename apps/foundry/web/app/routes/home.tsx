@@ -5,7 +5,7 @@ import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Foundry: apps on Cloudflare, from one repository" },
-  { name: "description", content: "Folio, Cadence and Lipi, built and run on Cloudflare from one open repository." },
+  { name: "description", content: "Folio, Cadence, Lipi and Scout, built and run on Cloudflare from one open repository." },
 ];
 
 /** The repository's front page: what it is, its apps, and where the code is. */

@@ -1,0 +1,3 @@
+id: "scout-shared"
+language: "typescript"
+layer: "library"

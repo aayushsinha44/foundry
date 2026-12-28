@@ -1,0 +1,53 @@
+# Deploys Scout when something it is built from changes on main. Each app has a workflow like this.
+name: Deploy Scout
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/scout/**"
+      - "!apps/scout/**/*.md"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig*.json"
+      - ".nvmrc"
+      - ".moon/**"
+      - ".github/actions/**"
+      - ".github/workflows/deploy-scout.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    # Holds the secrets, and gives them only to main.
+    environment: production
+    concurrency: deploy-scout
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # moon skips these in CI, and --ignore-ci-checks opts in.
+      - name: Migrate the database
+        run: pnpm moon exec scout-api:db-migrate-remote --ignore-ci-checks
+        # Set on each step that needs it, so that installing packages never sees the token.
+        env: &cloudflare
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy the API
+        run: pnpm moon exec scout-api:deploy --ignore-ci-checks
+        env: *cloudflare
+      - name: Deploy the web app
+        run: pnpm moon exec scout-web:deploy --ignore-ci-checks
+        env: *cloudflare
+      - name: Deploy the admin site
+        run: pnpm moon exec scout-admin:deploy --ignore-ci-checks
+        env: *cloudflare

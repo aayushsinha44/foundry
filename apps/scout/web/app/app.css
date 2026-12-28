@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@foundry/ui/theme.css";
+@source "../../../../packages/ui/src";
+
+/* Scout's brand colours, in place of the shared ones. Also in root.tsx, the icon, the emails and the admin site. */
+@theme static {
+  --color-brand: #b45309;
+  --color-brand-strong: #92400e;
+  --color-brand-ink: light-dark(#92400e, #fcd34d);
+  --color-brand-soft: light-dark(#fffbeb, #33260f);
+}

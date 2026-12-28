@@ -1,0 +1,13 @@
+id: "scout-collector"
+language: "typescript"
+layer: "tool"
+
+tasks:
+  test:
+    command: "vitest run"
+  companies:
+    command: "node src/collect-companies.ts"
+    preset: "utility"
+  boards:
+    command: "node src/collect-boards.ts"
+    preset: "utility"

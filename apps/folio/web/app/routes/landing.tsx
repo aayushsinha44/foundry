@@ -40,6 +40,14 @@ export default function Landing() {
           <SignUpLink />
         </section>
       </main>
+      <footer className="border-t border-line">
+        <p className="mx-auto max-w-5xl px-4 py-8 text-sm text-muted sm:px-6">
+          Also from the maker of {APP_NAME}:{" "}
+          <a href="https://scout.aayushsinha.me" className="hover:text-ink hover:underline">
+            Scout, for remote software jobs
+          </a>
+        </p>
+      </footer>
     </>
   );
 }

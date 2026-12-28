@@ -41,6 +41,18 @@ export const apps: App[] = [
       "Kannada and Odia today, with more Indian and international languages planned",
     ],
   },
+  {
+    name: "Scout",
+    tagline: "Find remote software jobs, all in one place.",
+    url: "https://scout.aayushsinha.me",
+    source: `${REPOSITORY}/tree/main/apps/scout`,
+    icon: "/apps/scout.svg",
+    points: [
+      "Read from thousands of companies' own job boards, through the day",
+      "Filters for where you live, kind of work, level, skill and more",
+      "Works with AI tools, which can search the jobs for you",
+    ],
+  },
 ];
 
 /** What the apps are built with. */
