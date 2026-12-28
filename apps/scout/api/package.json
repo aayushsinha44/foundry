@@ -1,0 +1,29 @@
+{
+  "name": "@scout/api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@scout/shared": "workspace:*",
+    "@foundry/api": "workspace:*",
+    "@foundry/auth": "workspace:*",
+    "@foundry/email": "workspace:*",
+    "@foundry/mcp": "workspace:*",
+    "@hono/zod-validator": "^0.9.1",
+    "@modelcontextprotocol/server": "2.5.0",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-email": "^6.11.20",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@foundry/testing": "workspace:*",
+    "@types/react": "^19.3.3",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}

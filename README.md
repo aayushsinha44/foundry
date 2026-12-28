@@ -9,6 +9,7 @@ A home for my apps on Cloudflare. They live in one repository, share their build
 | [Folio](apps/folio/README.md) | Track expenses with the people you share them with, set budgets and see where the money goes | [folio.aayushsinha.me](https://folio.aayushsinha.me) |
 | [Cadence](apps/cadence/README.md) | Schedule Reels and Shorts, and have them posted to YouTube and Instagram | [cadence.aayushsinha.me](https://cadence.aayushsinha.me) |
 | [Lipi](apps/lipi/README.md) | A structured way to learn languages, Indian and international, one step at a time | [lipi.aayushsinha.me](https://lipi.aayushsinha.me) |
+| [Scout](apps/scout/README.md) | Find remote software jobs from companies' own job boards | [scout.aayushsinha.me](https://scout.aayushsinha.me) |
 | [Personal site](apps/personal/README.md) | The owner's own site | [aayushsinha.me](https://aayushsinha.me) |
 | [Foundry page](apps/foundry/README.md) | The front page of this repository, with its apps | [foundry.aayushsinha.me](https://foundry.aayushsinha.me) |
 
@@ -61,6 +62,7 @@ GitHub Actions does the work:
 | Deploy Folio | Folio or something it is built from changes on `main` | Checks, migrates the database, deploys the API and the web app |
 | Deploy Cadence | The same, for Cadence | The same |
 | Deploy Lipi | The same, for Lipi | Checks and deploys the app |
+| Deploy Scout | The same, for Scout | Checks, migrates the database, deploys the API and the web app |
 | Deploy Foundry | The same, for the Foundry page | Checks and deploys the page |
 | Deploy Personal | The same, for the personal site | Checks and deploys the site |
 

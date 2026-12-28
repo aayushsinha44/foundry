@@ -1,0 +1,34 @@
+id: "scout-api"
+language: "typescript"
+layer: "application"
+
+tasks:
+  dev:
+    command: "wrangler dev --port 8789 --test-scheduled"
+    deps: ["db-migrate"]
+  test:
+    command: "vitest run"
+  build:
+    command: "wrangler deploy --dry-run --outdir dist"
+    outputs: ["dist"]
+  db-generate:
+    command: "drizzle-kit generate"
+    preset: "utility"
+  db-migrate:
+    command: "wrangler d1 migrations apply DB --local"
+    preset: "utility"
+  # Values for the local secret store. Run once, before the first `web:dev`.
+  local-secrets:
+    script: "for name in BETTER_AUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do wrangler secrets-store secret create 09c2b23f9cb146a38d7da8b14d0dc634 --name FOLIO_$name --value local-only-value-that-is-long-enough --scopes workers; done"
+    preset: "utility"
+  # Adds the boards in boards.sql that the database does not have. The collector writes the file.
+  db-boards:
+    command: "wrangler d1 execute DB --local --file boards.sql"
+    deps: ["db-migrate"]
+    preset: "utility"
+  db-migrate-remote:
+    command: "wrangler d1 migrations apply DB --remote"
+    preset: "utility"
+  db-boards-remote:
+    command: "wrangler d1 execute DB --remote --file boards.sql --yes"
+    preset: "utility"

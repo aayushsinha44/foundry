@@ -25,7 +25,7 @@ export * from "./creatable-field";
 export * from "./cursor-pages";
 export * from "./emoji";
 export * from "./empty-state";
-export { FilterSelect, LabelText, SelectField, TextAreaField, TextField } from "./field";
+export { controlClass, FilterSelect, LabelText, SelectField, TextAreaField, TextField } from "./field";
 export * from "./feature";
 export * from "./feature-grid";
 export * from "./file-field";

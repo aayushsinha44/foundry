@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "scout-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Private in production: only the web Worker can reach it, via a service binding.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "SESSION_DAYS": 30,
+    "APP_URL": "https://scout.aayushsinha.me",
+    "EMAIL_FROM": "hello@aayushsinha.me"
+  },
+  // Reads the boards that are due, some at each site (src/application/run-checks.ts).
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@aayushsinha.me"] }],
+  // Sign-in for MCP clients: registrations, grants and tokens. Terraform creates it, and outputs its id
+  // (scout_kv_namespace_ids), as Wrangler needs the id, not the name.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "56cfeb4aa7d84d5e93569c3956bac073" }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "scout-db", "migrations_dir": "migrations" }
+  ],
+  // Folio's secrets, shared on purpose, see AGENTS.md.
+  "secrets_store_secrets": [
+    { "binding": "BETTER_AUTH_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_BETTER_AUTH_SECRET" },
+    { "binding": "GOOGLE_CLIENT_ID", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_GOOGLE_CLIENT_ID" },
+    { "binding": "GOOGLE_CLIENT_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_GOOGLE_CLIENT_SECRET" }
+  ]
+}

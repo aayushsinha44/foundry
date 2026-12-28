@@ -24,4 +24,9 @@ export const foundryApps: Project[] = [
     about: "A structured way to learn languages, Indian and international, from the first letter to full sentences.",
     url: "https://lipi.aayushsinha.me",
   },
+  {
+    name: "Scout",
+    about: "Find remote software jobs from thousands of companies' own job boards, in one place.",
+    url: "https://scout.aayushsinha.me",
+  },
 ];

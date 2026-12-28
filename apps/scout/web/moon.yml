@@ -1,0 +1,18 @@
+id: "scout-web"
+language: "typescript"
+layer: "application"
+
+tasks:
+  dev:
+    command: "react-router dev --port 5178"
+    preset: "server"
+    deps: ["scout-api:dev"]
+  typegen:
+    script: "wrangler types && react-router typegen"
+    inputs: ["*.config.ts", "app/routes.ts", "app/routes/**/*"]
+    outputs: [".react-router"]
+  build:
+    command: "react-router build"
+    outputs: ["build"]
+  deploy:
+    deps: ["build"]
