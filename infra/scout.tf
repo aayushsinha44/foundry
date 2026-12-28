@@ -2,7 +2,7 @@ module "scout" {
   source = "./modules/app"
 
   account_id = var.account_id
-  workers    = ["scout-api", "scout-web", "scout-admin"]
+  workers    = ["scout-api", "scout-web"]
   databases  = { "scout-db" = "apac" }
 
   # Sign-in for MCP clients, such as AI agents: their registrations, grants and tokens.
