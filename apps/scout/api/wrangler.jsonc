@@ -18,7 +18,7 @@
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@aayushsinha.me"] }],
   // Sign-in for MCP clients: registrations, grants and tokens. Terraform creates it, and outputs its id
   // (scout_kv_namespace_ids), as Wrangler needs the id, not the name.
-  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "REPLACE_WITH_scout_kv_namespace_ids" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "56cfeb4aa7d84d5e93569c3956bac073" }],
   "d1_databases": [
     { "binding": "DB", "database_name": "scout-db", "migrations_dir": "migrations" }
   ],
