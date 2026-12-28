@@ -14,12 +14,12 @@ Remote software jobs from companies' own job boards, at https://scout.aayushsinh
 - **Search** is SQLite's FTS5 (`jobs_search`), kept the same as `jobs` by triggers. D1 cannot export a database with it: see `api/migrations/0001_search_and_sites.sql`.
 - One role posted once for each country is that many jobs. They are not grouped.
 
-## Admin site
+## Admin pages
 
-- At https://admin.scout.aayushsinha.me, for the owner only. No public page links to it or names it, and it asks search engines to stay away. Its address is still not a secret, as this repository is public: what protects it is `allowed_emails`.
-- **Google only, never a password:** anyone can type the owner's address, and only Google proves it. It keeps no users or sessions. Every request checks `allowed_emails`, which the owner edits by hand in the Cloudflare dashboard.
-- Its routes are behind the API's own entrypoint, `Admin`, which only its Worker is bound to. Never add one to `apiRoutes`.
+- At `/admin`, linked from the user menu for admins only. No public page names them. They are not a secret, as this repository is public: what protects them is the API's check.
+- An admin is in `allowed_emails`, which the owner edits by hand in the Cloudflare dashboard, **and signs in with Google alone** (`isAdmin`). Anyone can make an account with a password and the owner's address, so one that has a password is never an admin's. That is also why `/unlink-account` is off.
+- Every admin route goes in `adminRoutes`, behind `requireAdmin`, which checks on each request and answers others with a 404.
 
 ## Sign-in
 
-Folio's Google client and secrets, with Scout's own users, as Cadence does. The admin site's cookies have a key of their own, made from the same secret.
+Folio's Google client and secrets, with Scout's own users, as Cadence does.

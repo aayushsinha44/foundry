@@ -2,7 +2,7 @@ import { type BoardDetails, boardStates, siteNames } from "@scout/shared";
 import { Card, Chip, SubmitButton } from "@foundry/ui";
 import { RefreshCw } from "lucide-react";
 import { Form } from "react-router";
-import { fromNow } from "../lib/time";
+import { fromNow } from "../../lib/time";
 
 const tones = { new: "neutral", live: "brand", missing: "neutral", failing: "danger" } as const;
 

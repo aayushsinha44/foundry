@@ -48,6 +48,3 @@ jobs:
       - name: Deploy the web app
         run: pnpm moon exec scout-web:deploy --ignore-ci-checks
         env: *cloudflare
-      - name: Deploy the admin site
-        run: pnpm moon exec scout-admin:deploy --ignore-ci-checks
-        env: *cloudflare

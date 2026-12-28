@@ -3,11 +3,12 @@ import { callApi, change } from "./api";
 
 export type User = { id: string; name: string; email: string; emailVerified: boolean };
 
-export async function getUser() {
+/** The signed-in person, with what the app adds to them, or null. */
+export async function getUser<T extends User = User>() {
   const response = await callApi("/api/me");
   if (response.status === 401) return null;
   if (!response.ok) throw new Response("Could not load your account", { status: 502 });
-  return response.json() as Promise<User>;
+  return response.json() as Promise<T>;
 }
 
 /**

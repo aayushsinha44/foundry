@@ -8,8 +8,8 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
   const form = await request.formData();
   const values = siteSettingsSchema.safeParse({ ...Object.fromEntries(form), enabled: form.has("enabled") });
   if (!values.success) return { error: "Check the numbers: each has a lowest and a highest value." };
-  const { error } = await change(`/api/sites/${params.site}`, { method: "PUT", body: values.data });
-  return error ? { error } : redirectWithFlash("/home", "✅", "Saved");
+  const { error } = await change(`/api/admin/sites/${params.site}`, { method: "PUT", body: values.data });
+  return error ? { error } : redirectWithFlash("/admin", "✅", "Saved");
 }
 
 const hours = { type: "number", min: 1, max: 720, required: true };

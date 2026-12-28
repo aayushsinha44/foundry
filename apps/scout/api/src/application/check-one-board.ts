@@ -4,7 +4,7 @@ import { TooManyRequests } from "./ports/board-reader";
 import type { BoardRepository } from "./ports/board-repository";
 import type { SiteRepository } from "./ports/site-repository";
 
-/** Reads one board now, for the admin site. */
+/** Reads one board now, for an admin. */
 export class CheckOneBoard {
   constructor(
     private boards: BoardRepository,

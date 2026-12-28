@@ -1,6 +1,6 @@
 import type { Run } from "@scout/shared";
 import { Chip } from "@foundry/ui";
-import { LONGEST_RUN } from "../lib/time";
+import { LONGEST_RUN } from "../../lib/time";
 
 /** How a run went, in a word. */
 export function RunStatus({ run }: { run: Run }) {

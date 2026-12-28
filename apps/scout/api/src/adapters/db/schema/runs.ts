@@ -2,7 +2,7 @@ import { type Run, sites } from "@scout/shared";
 import { timestamp } from "@foundry/auth";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-/** What each run did, for the admin site. Old ones are deleted. */
+/** What each run did, for the admin pages. Old ones are deleted. */
 export const runs = sqliteTable(
   "runs",
   {

@@ -1,6 +1,6 @@
 import { createTestDatabase, nextMillisecond } from "@foundry/testing";
 import { getPlatformProxy } from "wrangler";
-import worker, { Admin } from "../src";
+import worker from "../src";
 
 const origin = "http://localhost";
 /** Counted for all files together, as they share the login rate limit. */
@@ -39,10 +39,8 @@ export async function createClient() {
     });
   };
 
-  /** As Scout's own site calls the Worker, through the MCP sign-in in front of the API. */
+  /** As Cloudflare would call the Worker, through the MCP sign-in in front of the API. */
   const request = async (path: string, options?: Options) => worker.fetch(build(path, options), env, context);
-  /** As the admin site calls it. */
-  const admin = async (path: string, options?: Options) => new Admin(context, env).fetch(build(path, options));
 
   /** Creates a user and returns a function that makes requests as them. */
   const signUp = async (name: string) => {
@@ -53,7 +51,7 @@ export async function createClient() {
       request(path, { ...options, cookie: [session, cookie].filter(Boolean).join("; ") });
   };
 
-  return { request, admin, signUp, env, sent, db: env.DB, dispose: platform.dispose };
+  return { request, signUp, env, sent, db: env.DB, dispose: platform.dispose };
 }
 
 /** The cookies a browser would send back after this response. */

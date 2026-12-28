@@ -1,15 +1,15 @@
 import { type RunPage, siteNames } from "@scout/shared";
 import { CursorPages, EmptyState } from "@foundry/ui";
+import { load } from "@foundry/ui/api";
 import { Timer } from "lucide-react";
-import { Filters } from "../../components/filters";
-import { RunTable } from "../../components/run-table";
-import { load } from "../../lib/api";
-import { titleOf } from "../../lib/app-name";
+import { Filters } from "../../../components/admin/filters";
+import { RunTable } from "../../../components/admin/run-table";
+import { titleOf } from "../../../lib/app-name";
 import type { Route } from "./+types/runs";
 
-export const meta: Route.MetaFunction = () => titleOf("Runs");
+export const meta: Route.MetaFunction = () => titleOf("Runs, admin");
 
-export const clientLoader = ({ request }: Route.ClientLoaderArgs) => load<RunPage>(`/api/runs${new URL(request.url).search}`);
+export const clientLoader = ({ request }: Route.ClientLoaderArgs) => load<RunPage>(`/api/admin/runs${new URL(request.url).search}`);
 
 export default function Runs({ loaderData: { runs, next } }: Route.ComponentProps) {
   return (

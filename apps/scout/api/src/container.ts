@@ -1,8 +1,7 @@
 import { CloudflareEmailSender } from "@foundry/email";
-import { createAdminAuth } from "./adapters/auth/admin-auth";
 import { createAuth } from "./adapters/auth/auth";
 import { createDb } from "./adapters/db/db";
-import { DrizzleAllowedEmailRepository } from "./adapters/db/drizzle-allowed-email-repository";
+import { DrizzleAdminRepository } from "./adapters/db/drizzle-admin-repository";
 import { DrizzleBoardRepository } from "./adapters/db/drizzle-board-repository";
 import { DrizzleJobRepository } from "./adapters/db/drizzle-job-repository";
 import { DrizzleRunRepository } from "./adapters/db/drizzle-run-repository";
@@ -15,16 +14,7 @@ import { GetOverview } from "./application/get-overview";
 import { ListJobs } from "./application/list-jobs";
 import { RunChecks } from "./application/run-checks";
 
-async function secretsOf(env: Env) {
-  const [secret, clientId, clientSecret] = await Promise.all([
-    env.BETTER_AUTH_SECRET.get(),
-    env.GOOGLE_CLIENT_ID.get(),
-    env.GOOGLE_CLIENT_SECRET.get(),
-  ]);
-  return { secret, google: { clientId, clientSecret } };
-}
-
-/** What Scout's own site and its agents need. */
+/** What the jobs page and agents need. */
 export function createJobs(env: Env) {
   const jobs = new DrizzleJobRepository(createDb(env.DB));
   return { jobs, listJobs: new ListJobs(jobs) };
@@ -32,13 +22,21 @@ export function createJobs(env: Env) {
 
 /** Builds everything a request to Scout needs. `origin` is the address the user sees. */
 export async function createContainer(env: Env, origin: string) {
+  const [secret, clientId, clientSecret] = await Promise.all([
+    env.BETTER_AUTH_SECRET.get(),
+    env.GOOGLE_CLIENT_ID.get(),
+    env.GOOGLE_CLIENT_SECRET.get(),
+  ]);
+  const db = createDb(env.DB);
   const emails = new CloudflareEmailSender(env.EMAIL, env.EMAIL_FROM, "Scout");
   return {
     ...createJobs(env),
+    admins: new DrizzleAdminRepository(db),
     auth: createAuth({
-      db: createDb(env.DB),
+      db,
       baseURL: origin,
-      ...(await secretsOf(env)),
+      secret,
+      google: { clientId, clientSecret },
       sessionDays: env.SESSION_DAYS,
       // Signing up must work even when the email does not.
       welcome: ({ name, email }, confirmUrl) =>
@@ -49,7 +47,7 @@ export async function createContainer(env: Env, origin: string) {
   };
 }
 
-/** Builds what reads the job boards: for the cron, and for the admin site. */
+/** Builds what reads the job boards: for the cron, and for admins. */
 export function createChecks(env: Env) {
   const db = createDb(env.DB);
   const boards = new DrizzleBoardRepository(db);
@@ -67,15 +65,5 @@ export function createChecks(env: Env) {
   };
 }
 
-/** Builds everything a request to the admin site needs. */
-export async function createAdminContainer(env: Env, origin: string) {
-  const allowedEmails = new DrizzleAllowedEmailRepository(createDb(env.DB));
-  return {
-    ...createChecks(env),
-    allowedEmails,
-    auth: createAdminAuth({ baseURL: origin, ...(await secretsOf(env)), isAllowed: (email) => allowedEmails.has(email) }),
-  };
-}
-
 export type Container = Awaited<ReturnType<typeof createContainer>>;
-export type AdminContainer = Awaited<ReturnType<typeof createAdminContainer>>;
+export type Checks = ReturnType<typeof createChecks>;

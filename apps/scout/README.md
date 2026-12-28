@@ -15,10 +15,10 @@ Scout reads the public job boards of about 12,000 companies through the day, kee
 ## How it works
 
 ```
-Browser or agent ──▶ web Worker ────/api/*, /mcp──▶ API Worker ──▶ D1 database
-Owner ─────────────▶ admin Worker ──/api/*────────▶     │  ▲
-                                                        │  └── a cron every 5 minutes
-                                                        └──▶ Greenhouse, Ashby and Lever's public APIs
+Browser or agent ──▶ web Worker ──/api/*, /mcp──▶ API Worker ──▶ D1 database
+                     (app files)                  │  ▲
+                                                  │  └── a cron every 5 minutes
+                                                  └──▶ Greenhouse, Ashby and Lever's public APIs
 ```
 
 Every board has a time when it is due. Each run takes the most overdue ones, up to a limit for each site, so new boards need no other change.
@@ -33,8 +33,7 @@ Every board has a time when it is due. Each run takes the most overdue ones, up 
 | Path | What it is |
 |---|---|
 | `api` | API Worker: Hono, Drizzle, D1, Better Auth. Also the cron |
-| `web` | The site: React, React Router, Tailwind |
-| `admin` | The owner's site: how the runs are doing, run them, change their settings, add boards |
+| `web` | The app: React, React Router, Tailwind. Its admin pages show how the runs are doing, run them, change their settings and add boards |
 | `shared` | What the others share: filters, places, skills and types |
 | `collector` | Scripts for the owner's computer that find companies' boards |
 | `docs` | [One-time setup](docs/setup.md) |
@@ -60,7 +59,12 @@ pnpm moon run scout-web:dev
 
 Open http://localhost:5178 and create an account with any email and password. To run the cron once, open http://localhost:8789/__scheduled.
 
-The admin site is `pnpm moon run scout-admin:dev`, at http://localhost:5179. It takes only Google, so signing in there needs real Google keys in the local secret store.
+The admin pages are only for accounts that sign in with Google, which does not work locally. To see them, make the account you created one:
+
+```bash
+cd apps/scout/api
+pnpm wrangler d1 execute DB --local --command "UPDATE users SET email_verified = 1; UPDATE accounts SET provider_id = 'google'; INSERT OR IGNORE INTO allowed_emails SELECT email FROM users"
+```
 
 ## Tasks
 

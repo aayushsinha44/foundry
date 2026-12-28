@@ -2,7 +2,7 @@
 @import "@foundry/ui/theme.css";
 @source "../../../../packages/ui/src";
 
-/* Scout's brand colours, in place of the shared ones. Also in root.tsx, the icon, the emails and the admin site. */
+/* Scout's brand colours, in place of the shared ones. Also in root.tsx, the icon and the emails. */
 @theme static {
   --color-brand: #b45309;
   --color-brand-strong: #92400e;

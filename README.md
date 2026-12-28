@@ -62,7 +62,7 @@ GitHub Actions does the work:
 | Deploy Folio | Folio or something it is built from changes on `main` | Checks, migrates the database, deploys the API and the web app |
 | Deploy Cadence | The same, for Cadence | The same |
 | Deploy Lipi | The same, for Lipi | Checks and deploys the app |
-| Deploy Scout | The same, for Scout | Checks, migrates the database, deploys the API and both sites |
+| Deploy Scout | The same, for Scout | Checks, migrates the database, deploys the API and the web app |
 | Deploy Foundry | The same, for the Foundry page | Checks and deploys the page |
 | Deploy Personal | The same, for the personal site | Checks and deploys the site |
 

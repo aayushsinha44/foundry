@@ -1,25 +1,24 @@
 import { type BoardPage, boardStates, siteNames } from "@scout/shared";
 import { Alert, buttonClass, CursorPages, controlClass, EmptyState, redirectWithFlash } from "@foundry/ui";
-import { change } from "@foundry/ui/api";
+import { change, load } from "@foundry/ui/api";
 import { Building2, Plus } from "lucide-react";
 import { Form, Link, Outlet, useSearchParams } from "react-router";
-import { BoardTable } from "../../components/board-table";
-import { Filters } from "../../components/filters";
-import { load } from "../../lib/api";
-import { titleOf } from "../../lib/app-name";
+import { BoardTable } from "../../../components/admin/board-table";
+import { Filters } from "../../../components/admin/filters";
+import { titleOf } from "../../../lib/app-name";
 import type { Route } from "./+types/boards";
 
-export const meta: Route.MetaFunction = () => titleOf("Boards");
+export const meta: Route.MetaFunction = () => titleOf("Boards, admin");
 
 export const clientLoader = ({ request }: Route.ClientLoaderArgs) => {
   const params = new URL(request.url).searchParams;
-  return load<BoardPage>(`/api/boards?${params}`);
+  return load<BoardPage>(`/api/admin/boards?${params}`);
 };
 
 /** Reads one board now. */
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const form = await request.formData();
-  const { data, error } = await change<{ failed: boolean; added: number; closed: number }>(`/api/boards/${form.get("id")}/check`, { method: "POST" });
+  const { data, error } = await change<{ failed: boolean; added: number; closed: number }>(`/api/admin/boards/${form.get("id")}/check`, { method: "POST" });
   if (error || data?.failed) return { error: error ?? `${form.get("slug")} could not be read. Its error is below.` };
   const { pathname, search } = new URL(request.url);
   return redirectWithFlash(pathname + search, "✅", `${form.get("slug")}: ${data!.added} new, ${data!.closed} closed`);

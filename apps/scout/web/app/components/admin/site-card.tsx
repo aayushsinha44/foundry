@@ -2,7 +2,7 @@ import { type SiteOverview, siteNames } from "@scout/shared";
 import { buttonClass, Card, Chip, SubmitButton } from "@foundry/ui";
 import { Play, Settings } from "lucide-react";
 import { Form, Link } from "react-router";
-import { fromNow } from "../lib/time";
+import { fromNow } from "../../lib/time";
 import { RunStatus } from "./run-status";
 
 /** One job site: its numbers, its last run, and what can be done about it. */

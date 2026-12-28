@@ -2,7 +2,7 @@ import { ModalPage, redirectWithFlash, SubmitButton, TextAreaField } from "@foun
 import { change } from "@foundry/ui/api";
 import { FileJson, Link2 } from "lucide-react";
 import { Form } from "react-router";
-import { boardsIn, partsOf } from "../../lib/boards-in";
+import { boardsIn, partsOf } from "../../../lib/boards-in";
 import type { Route } from "./+types/add-boards";
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
@@ -13,11 +13,11 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
   let added = 0;
   for (const part of partsOf(boards)) {
-    const { data, error } = await change<{ added: number }>("/api/boards", { body: { boards: part } });
+    const { data, error } = await change<{ added: number }>("/api/admin/boards", { body: { boards: part } });
     if (error) return { error };
     added += data!.added;
   }
-  return redirectWithFlash("/boards", "✅", `${added.toLocaleString()} added, ${(boards.length - added).toLocaleString()} were here already`);
+  return redirectWithFlash("/admin/boards", "✅", `${added.toLocaleString()} added, ${(boards.length - added).toLocaleString()} were here already`);
 }
 
 export default function AddBoards({ actionData }: Route.ComponentProps) {

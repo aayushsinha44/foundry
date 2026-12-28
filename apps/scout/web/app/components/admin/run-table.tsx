@@ -1,6 +1,6 @@
 import { type Run, siteNames } from "@scout/shared";
 import { Card } from "@foundry/ui";
-import { fromNow, seconds } from "../lib/time";
+import { fromNow, seconds } from "../../lib/time";
 import { RunStatus } from "./run-status";
 
 const headings = ["Started", "Site", "Status", "Boards", "New", "Closed", "Took"];

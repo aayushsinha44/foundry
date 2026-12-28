@@ -18,9 +18,9 @@ export const messageFrom = async (response: Response) =>
   ((await response.json().catch(() => undefined)) as { message?: string } | undefined)?.message ?? fallback;
 
 /** Loads data for a page. A failure shows the error page, or the sign-in page if the session is over. */
-export async function load<T>(path: string, signIn = "/sign-in") {
+export async function load<T>(path: string) {
   const response = await callApi(path);
-  if (response.status === 401) throw redirect(signIn);
+  if (response.status === 401) throw redirect("/sign-in");
   if (!response.ok) throw data(await messageFrom(response), { status: response.status });
   return response.json() as Promise<T>;
 }
